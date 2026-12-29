@@ -1,0 +1,103 @@
+{
+  "labC": {
+    "shots": [
+      {
+        "loadMs": 1899,
+        "splatCount": 163268,
+        "colliderCount": 25,
+        "calls": 7,
+        "triangles": 328471,
+        "frameMsSwiftShader": 2.2,
+        "heapMb": 54.2
+      },
+      {
+        "loadMs": 1899,
+        "splatCount": 163268,
+        "colliderCount": 25,
+        "calls": 31,
+        "triangles": 328471,
+        "frameMsSwiftShader": 3,
+        "heapMb": 54.2
+      },
+      {
+        "loadMs": 1899,
+        "splatCount": 163268,
+        "colliderCount": 25,
+        "calls": 5,
+        "triangles": 325579,
+        "frameMsSwiftShader": 2.5,
+        "heapMb": 54.2
+      }
+    ],
+    "consoleErrors": [],
+    "video": "labC_exploration.mp4"
+  },
+  "labD": {
+    "shots": [
+      {
+        "mode": "on",
+        "loadMs": 1349,
+        "calls": 22,
+        "triangles": 230311,
+        "frameMsSwiftShader": 8022.2,
+        "heapMb": 92.9
+      },
+      {
+        "mode": "off",
+        "loadMs": 1349,
+        "calls": 22,
+        "triangles": 230311,
+        "frameMsSwiftShader": 359,
+        "heapMb": 92.9
+      },
+      {
+        "mode": "debug",
+        "loadMs": 1349,
+        "calls": 22,
+        "triangles": 230311,
+        "frameMsSwiftShader": 50.7,
+        "heapMb": 92.9
+      }
+    ],
+    "consoleErrors": [],
+    "video": "labD_exploration.mp4"
+  },
+  "labE": {
+    "shots": [
+      {
+        "preset": "front",
+        "loadMs": 680,
+        "calls": 9,
+        "triangles": 68184,
+        "frameMsSwiftShader": 2640.6,
+        "heapMb": 40.1
+      },
+      {
+        "preset": "back",
+        "loadMs": 680,
+        "calls": 9,
+        "triangles": 68184,
+        "frameMsSwiftShader": 3,
+        "heapMb": 40.1
+      },
+      {
+        "preset": "innkeeper",
+        "loadMs": 680,
+        "calls": 9,
+        "triangles": 68184,
+        "frameMsSwiftShader": 2.3,
+        "heapMb": 40.1
+      },
+      {
+        "preset": "sentinel",
+        "loadMs": 680,
+        "calls": 7,
+        "triangles": 68176,
+        "frameMsSwiftShader": 1.4,
+        "heapMb": 40.1
+      }
+    ],
+    "consoleErrors": [],
+    "video": "labE_showcase.mp4"
+  }
+}

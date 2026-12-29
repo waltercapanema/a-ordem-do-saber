@@ -16,6 +16,8 @@ function staticRootDirs(dirs: string[]): Plugin {
     '.jpeg': 'image/jpeg',
     '.png': 'image/png',
     '.json': 'application/json',
+    '.ply': 'application/octet-stream',
+    '.spz': 'application/octet-stream',
   };
 
   return {

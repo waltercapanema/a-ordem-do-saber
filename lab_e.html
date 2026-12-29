@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Ordem do Saber — Laboratório E (Personagens Realistas 1:7,5)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { overflow: hidden; background: #101318; font-family: system-ui, -apple-system, sans-serif; color: #f2ece1; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+    #hud {
+      position: fixed; top: 14px; left: 14px; z-index: 10;
+      background: rgba(12, 13, 16, 0.84); border: 1px solid rgba(6, 178, 178, 0.55);
+      border-radius: 8px; padding: 12px 16px; max-width: 430px; backdrop-filter: blur(8px);
+    }
+    #hud h1 { font-size: 14px; color: #06B2B2; letter-spacing: 0.05em; margin-bottom: 4px; }
+    #hud p { font-size: 12px; color: #d5cdc0; line-height: 1.4; margin-bottom: 8px; }
+    #stats { font-family: ui-monospace, monospace; font-size: 11px; color: #9be8e8; line-height: 1.5; }
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    button {
+      background: rgba(6, 178, 178, 0.18); color: #eef7f7; border: 1px solid rgba(6, 178, 178, 0.55);
+      border-radius: 5px; padding: 5px 9px; font-size: 11px; cursor: pointer;
+    }
+    button:hover { background: rgba(6, 178, 178, 0.35); }
+  </style>
+</head>
+<body>
+  <div id="hud">
+    <h1>LABORATÓRIO E — PERSONAGENS REALISTAS COERENTES (1:7,5)</h1>
+    <p>Guerreiro da Ordem (sem capa), Taverneiro Mestre Aldric (com caneca, sem clipping de arma) e Sentinela da Ordem (grevas e botas completas assentadas no chão) sob HDRI Golden Hour.</p>
+    <div id="stats">Carregando personagens e animações...</div>
+    <div class="controls">
+      <button id="btn-front">1: Trio Frente</button>
+      <button id="btn-back">2: Trio Costas</button>
+      <button id="btn-action">3: Alternar Animação</button>
+    </div>
+  </div>
+  <canvas id="canvas"></canvas>
+  <script type="module" src="/src/rd_labs_cde/lab_e.ts"></script>
+</body>
+</html>
