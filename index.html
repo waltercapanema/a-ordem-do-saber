@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>A Ordem do Saber — RPG Jurídico 3D</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230d131c'/%3E%3Cpath d='M32 10 L32 52 M16 22 L48 22 M12 36 L16 22 L20 36 Z M44 36 L48 22 L52 36 Z M22 52 L42 52' fill='none' stroke='%2306B2B2' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <div id="game-root">
+      <canvas id="game-canvas"></canvas>
+      <div id="hud-layer"></div>
+      <div id="modal-layer"></div>
+      <div id="loading-screen">
+        <div class="loading-crest">
+          <svg viewBox="0 0 80 80" width="76" height="76" aria-hidden="true">
+            <path d="M40 8 L40 66 M22 22 L58 22 M16 42 L22 22 L28 42 Z M52 42 L58 22 L64 42 Z M28 66 L52 66"
+              fill="none" stroke="#06B2B2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="40" cy="14" r="3" fill="#D4AF37" />
+          </svg>
+        </div>
+        <h1 class="loading-title">A ORDEM DO SABER</h1>
+        <p class="loading-subtitle">Vila da Iniciação — Fundamentos do Direito Digital</p>
+        <div class="loading-bar-frame">
+          <div class="loading-bar-fill" id="loading-progress"></div>
+        </div>
+        <p class="loading-status" id="loading-status">Preparando motor gráfico e física...</p>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

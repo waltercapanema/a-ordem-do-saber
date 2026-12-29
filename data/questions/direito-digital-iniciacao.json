@@ -1,0 +1,220 @@
+{
+  "bankId": "direito-digital-iniciacao",
+  "regionId": "vila_da_iniciacao",
+  "title": "Fundamentos do Direito Digital",
+  "notice": "Questões originais elaboradas para fins demonstrativos e educacionais do projeto A Ordem do Saber. Não correspondem a provas oficiais de bancas examinadoras.",
+  "questions": [
+    {
+      "id": "DD-INI-001",
+      "materia": "Direito Digital",
+      "tema": "Direito Fundamental à Proteção de Dados",
+      "subtema": "Constitucionalização da Proteção de Dados Pessoais",
+      "dificuldade": "Iniciante",
+      "banca": "Questão Original Demonstrativa — Ordem do Saber",
+      "concurso": "Banco Demonstrativo Educacional (Questão Original)",
+      "ano": 2026,
+      "enunciado": "Com a promulgação da Emenda Constitucional nº 115/2022, a proteção de dados pessoais passou a integrar expressamente o rol de direitos e garantias fundamentais da Constituição Federal de 1988. Assinale a alternativa correta sobre essa previsão constitucional:",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "É assegurado, nos termos da lei, o direito à proteção dos dados pessoais, inclusive nos meios digitais."
+        },
+        {
+          "letra": "B",
+          "texto": "A proteção constitucional alcança exclusivamente dados armazenados em servidores digitais, excluindo registros físicos."
+        },
+        {
+          "letra": "C",
+          "texto": "A competência para legislar sobre proteção e tratamento de dados pessoais é concorrente entre União, Estados e Municípios."
+        },
+        {
+          "letra": "D",
+          "texto": "O direito à proteção de dados pessoais possui caráter absoluto e impede qualquer tratamento pelo Poder Público."
+        }
+      ],
+      "gabarito": "A",
+      "fundamentacao": "A Emenda Constitucional nº 115/2022 inseriu o inciso LXXIX no art. 5º da Constituição Federal de 1988, assegurando, nos termos da lei, o direito à proteção dos dados pessoais, inclusive nos meios digitais. A mesma emenda incluiu no art. 22, inciso XXX, a competência privativa da União para legislar sobre proteção e tratamento de dados pessoais. Como regra dos direitos fundamentais, não possui caráter absoluto e abrange dados em meios físicos e digitais.",
+      "referencias": [
+        "Constituição Federal de 1988, art. 5º, inciso LXXIX (incluído pela EC nº 115/2022).",
+        "Constituição Federal de 1988, art. 22, inciso XXX (incluído pela EC nº 115/2022)."
+      ],
+      "dataAtualizacao": "2026-12-28"
+    },
+    {
+      "id": "DD-INI-002",
+      "materia": "Direito Digital",
+      "tema": "Marco Civil da Internet",
+      "subtema": "Princípios do Uso da Internet no Brasil",
+      "dificuldade": "Iniciante",
+      "banca": "Questão Original Demonstrativa — Ordem do Saber",
+      "concurso": "Banco Demonstrativo Educacional (Questão Original)",
+      "ano": 2026,
+      "enunciado": "A Lei nº 12.965/2014 (Marco Civil da Internet) estabelece princípios, garantias, direitos e deveres para o uso da internet no Brasil. Qual das opções abaixo corresponde a um princípio expressamente previsto em seu art. 3º?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Monopólio estatal sobre a infraestrutura lógica de roteamento de pacotes."
+        },
+        {
+          "letra": "B",
+          "texto": "Preservação e garantia da neutralidade de rede."
+        },
+        {
+          "letra": "C",
+          "texto": "Responsabilidade objetiva e automática dos provedores por todo conteúdo publicado por terceiros, independentemente de ordem judicial."
+        },
+        {
+          "letra": "D",
+          "texto": "Proibição de modelos de negócios baseados em serviços digitais gratuitos."
+        }
+      ],
+      "gabarito": "B",
+      "fundamentacao": "O art. 3º da Lei nº 12.965/2014 enumera os princípios que disciplinam o uso da internet no Brasil, entre os quais a garantia da liberdade de expressão, proteção da privacidade, proteção dos dados pessoais e a preservação e garantia da neutralidade de rede (inciso IV), detalhada no art. 9º da mesma lei.",
+      "referencias": [
+        "Lei nº 12.965/2014 (Marco Civil da Internet), art. 3º, inciso IV.",
+        "Lei nº 12.965/2014 (Marco Civil da Internet), art. 9º."
+      ],
+      "dataAtualizacao": "2026-12-28"
+    },
+    {
+      "id": "DD-INI-003",
+      "materia": "Direito Digital",
+      "tema": "Lei Geral de Proteção de Dados (LGPD)",
+      "subtema": "Princípios do Tratamento de Dados Pessoais",
+      "dificuldade": "Iniciante",
+      "banca": "Questão Original Demonstrativa — Ordem do Saber",
+      "concurso": "Banco Demonstrativo Educacional (Questão Original)",
+      "ano": 2026,
+      "enunciado": "De acordo com o art. 6º da Lei nº 13.709/2018 (LGPD), o princípio que determina a limitação do tratamento ao mínimo necessário para a realização de suas finalidades, com abrangência dos dados pertinentes, proporcionais e não excessivos, denomina-se:",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Princípio da Necessidade."
+        },
+        {
+          "letra": "B",
+          "texto": "Princípio da Não Discriminação."
+        },
+        {
+          "letra": "C",
+          "texto": "Princípio do Livre Acesso."
+        },
+        {
+          "letra": "D",
+          "texto": "Princípio da Qualidade dos Dados."
+        }
+      ],
+      "gabarito": "A",
+      "fundamentacao": "O art. 6º, inciso III, da Lei nº 13.709/2018 define o princípio da necessidade (também associado à minimização de dados) como a limitação do tratamento ao mínimo necessário para a realização de suas finalidades, com abrangência dos dados pertinentes, proporcionais e não excessivos em relação às finalidades do tratamento de dados.",
+      "referencias": [
+        "Lei nº 13.709/2018 (LGPD), art. 6º, inciso III."
+      ],
+      "dataAtualizacao": "2026-12-28"
+    },
+    {
+      "id": "DD-INI-004",
+      "materia": "Direito Digital",
+      "tema": "Lei Geral de Proteção de Dados (LGPD)",
+      "subtema": "Conceito de Dado Pessoal Sensível",
+      "dificuldade": "Intermediário",
+      "banca": "Questão Original Demonstrativa — Ordem do Saber",
+      "concurso": "Banco Demonstrativo Educacional (Questão Original)",
+      "ano": 2026,
+      "enunciado": "Nos termos do art. 5º, inciso II, da Lei nº 13.709/2018 (LGPD), qual das informações abaixo é classificada expressamente como dado pessoal sensível quando vinculada a uma pessoa natural?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Endereço residencial e número de CEP."
+        },
+        {
+          "letra": "B",
+          "texto": "Dado biométrico ou genético."
+        },
+        {
+          "letra": "C",
+          "texto": "Número de inscrição no Cadastro de Pessoas Físicas (CPF)."
+        },
+        {
+          "letra": "D",
+          "texto": "Endereço de correio eletrônico corporativo."
+        }
+      ],
+      "gabarito": "B",
+      "fundamentacao": "Segundo o art. 5º, inciso II, da LGPD, dado pessoal sensível é aquele sobre origem racial ou étnica, convicção religiosa, opinião política, filiação a sindicato ou a organização de caráter religioso, filosófico ou político, dado referente à saúde ou à vida sexual, dado genético ou biométrico, quando vinculado a uma pessoa natural.",
+      "referencias": [
+        "Lei nº 13.709/2018 (LGPD), art. 5º, inciso II."
+      ],
+      "dataAtualizacao": "2026-12-28"
+    },
+    {
+      "id": "DD-INI-005",
+      "materia": "Direito Digital",
+      "tema": "Marco Civil da Internet",
+      "subtema": "Direitos dos Usuários",
+      "dificuldade": "Intermediário",
+      "banca": "Questão Original Demonstrativa — Ordem do Saber",
+      "concurso": "Banco Demonstrativo Educacional (Questão Original)",
+      "ano": 2026,
+      "enunciado": "Conforme o art. 7º da Lei nº 12.965/2014 (Marco Civil da Internet), o acesso à internet é essencial ao exercício da cidadania, sendo assegurado aos usuários:",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "A suspensão da conexão à internet por qualquer divergência contratual, mesmo estando em dia o pagamento."
+        },
+        {
+          "letra": "B",
+          "texto": "A inviolabilidade da intimidade e da vida privada, sua proteção e indenização pelo dano material ou moral decorrente de sua violação."
+        },
+        {
+          "letra": "C",
+          "texto": "O fornecimento automático de seus registros de conexão a terceiros mediante simples solicitação comercial."
+        },
+        {
+          "letra": "D",
+          "texto": "A dispensa de informações claras e completas nos contratos de prestação de serviços digitais."
+        }
+      ],
+      "gabarito": "B",
+      "fundamentacao": "O art. 7º, inciso I, do Marco Civil da Internet assegura aos usuários a inviolabilidade da intimidade e da vida privada, sua proteção e indenização pelo dano material ou moral decorrente de sua violação. A suspensão da conexão só se admite por débito diretamente decorrente de sua utilização (inciso IV).",
+      "referencias": [
+        "Lei nº 12.965/2014 (Marco Civil da Internet), art. 7º, incisos I e IV."
+      ],
+      "dataAtualizacao": "2026-12-28"
+    },
+    {
+      "id": "DD-INI-006",
+      "materia": "Direito Digital",
+      "tema": "Lei Geral de Proteção de Dados (LGPD)",
+      "subtema": "Agentes de Tratamento",
+      "dificuldade": "Iniciante",
+      "banca": "Questão Original Demonstrativa — Ordem do Saber",
+      "concurso": "Banco Demonstrativo Educacional (Questão Original)",
+      "ano": 2026,
+      "enunciado": "Na sistemática da Lei nº 13.709/2018 (LGPD), quem é a pessoa natural ou jurídica, de direito público ou privado, a quem competem as decisões referentes ao tratamento de dados pessoais?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Operador."
+        },
+        {
+          "letra": "B",
+          "texto": "Encarregado (DPO)."
+        },
+        {
+          "letra": "C",
+          "texto": "Controlador."
+        },
+        {
+          "letra": "D",
+          "texto": "Titular."
+        }
+      ],
+      "gabarito": "C",
+      "fundamentacao": "O art. 5º, inciso VI, da LGPD define o Controlador como a pessoa natural ou jurídica, de direito público ou privado, a quem competem as decisões referentes ao tratamento de dados pessoais. O Operador realiza o tratamento em nome do controlador (inciso VII), e o Encarregado atua como canal de comunicação entre o controlador, os titulares e a ANPD (inciso VIII).",
+      "referencias": [
+        "Lei nº 13.709/2018 (LGPD), art. 5º, incisos VI, VII e VIII."
+      ],
+      "dataAtualizacao": "2026-12-28"
+    }
+  ]
+}

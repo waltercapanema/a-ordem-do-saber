@@ -1,0 +1,24 @@
+{
+  "name": "a-ordem-do-saber",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A Ordem do Saber — RPG Jurídico 3D (Vertical Slice: Vila da Iniciação)",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.14.0",
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.172.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.6",
+    "vitest": "^2.1.8"
+  }
+}

@@ -1,0 +1,385 @@
+import * as THREE from 'three';
+import { AssetLoader } from './AssetLoader';
+import { InputManager } from '@/core/InputManager';
+import { PhysicsWorld } from '@/physics/PhysicsWorld';
+import { ThirdPersonCamera } from './ThirdPersonCamera';
+import { EventBus } from '@/core/EventBus';
+
+export type PlayerAnimState =
+  | 'Idle'
+  | 'Walk'
+  | 'Run'
+  | 'Sprint'
+  | 'Jump'
+  | 'AttackLight'
+  | 'AttackHeavy'
+  | 'Block'
+  | 'Dodge'
+  | 'Hit'
+  | 'Interact'
+  | 'Victory'
+  | 'Defeat';
+
+export interface AttackEvent {
+  origin: THREE.Vector3;
+  direction: THREE.Vector3;
+  damage: number;
+  range: number;
+  heavy: boolean;
+}
+
+export class PlayerController {
+  public root = new THREE.Group();
+  public position = new THREE.Vector3(0, 0, 22);
+  public facingYaw = Math.PI;
+  public hp = 120;
+  public maxHp = 120;
+  public stamina = 100;
+  public maxStamina = 100;
+  public isBlocking = false;
+  public isDodging = false;
+  public isDead = false;
+  public equippedSwordId = 'espada_iniciacao';
+  public attackDamageBonus = 0;
+
+  private mixer!: THREE.AnimationMixer;
+  private actions = new Map<string, THREE.AnimationAction>();
+  private currentAnim: PlayerAnimState = 'Idle';
+  private handRBone: THREE.Object3D | null = null;
+  private handLBone: THREE.Object3D | null = null;
+  private currentSwordMesh: THREE.Object3D | null = null;
+  private currentShieldMesh: THREE.Object3D | null = null;
+
+  private assetLoader: AssetLoader;
+  private physics: PhysicsWorld;
+  private events: EventBus;
+
+  private attackTimer = 0;
+  private attackHitTriggered = false;
+  private currentAttackHeavy = false;
+  private comboIndex = 0;
+  private comboResetTimer = 0;
+  private dodgeTimer = 0;
+  private dodgeDir = new THREE.Vector3();
+  private hitStunTimer = 0;
+  private footstepTimer = 0;
+  private onAttackHit?: (atk: AttackEvent) => void;
+
+  constructor(assetLoader: AssetLoader, physics: PhysicsWorld, events: EventBus) {
+    this.assetLoader = assetLoader;
+    this.physics = physics;
+    this.events = events;
+    this.root.name = 'PlayerWarrior';
+  }
+
+  public setAttackCallback(cb: (atk: AttackEvent) => void): void {
+    this.onAttackHit = cb;
+  }
+
+  public async init(initialSwordId: string): Promise<void> {
+    const loaded = await this.assetLoader.load('/assets/characters/guerreiro_ordem.glb', true);
+    this.root.add(loaded.scene);
+    this.mixer = new THREE.AnimationMixer(loaded.scene);
+
+    for (const clip of loaded.animations) {
+      const action = this.mixer.clipAction(clip);
+      const isOneShot = [
+        'Jump',
+        'AttackLight',
+        'AttackHeavy',
+        'Dodge',
+        'Hit',
+        'Interact',
+        'Victory',
+        'Defeat',
+      ].includes(clip.name);
+      if (isOneShot) {
+        action.setLoop(THREE.LoopOnce, 1);
+        action.clampWhenFinished = clip.name === 'Defeat' || clip.name === 'Victory';
+      }
+      this.actions.set(clip.name, action);
+    }
+
+    loaded.scene.traverse((obj) => {
+      if (obj.name === 'Hand_R') this.handRBone = obj;
+      if (obj.name === 'Hand_L') this.handLBone = obj;
+    });
+
+    await this.equipSword(initialSwordId);
+    await this.equipShield('escudo_iniciacao');
+
+    this.playAnim('Idle', 0.01);
+    this.physics.teleportPlayer(this.position);
+    this.root.position.copy(this.position);
+    this.root.rotation.y = this.facingYaw;
+  }
+
+  public async equipSword(swordId: string): Promise<void> {
+    this.equippedSwordId = swordId;
+    if (this.currentSwordMesh && this.currentSwordMesh.parent) {
+      this.currentSwordMesh.parent.remove(this.currentSwordMesh);
+    }
+    const url =
+      swordId === 'espada_conhecimento'
+        ? '/assets/weapons/espada_conhecimento.glb'
+        : '/assets/weapons/espada_iniciacao.glb';
+    const loaded = await this.assetLoader.load(url, false);
+    const sword = loaded.scene;
+    sword.position.set(0, 0.06, 0.02);
+    sword.rotation.set(Math.PI * 0.48, 0, 0);
+    if (this.handRBone) {
+      this.handRBone.add(sword);
+    } else {
+      sword.position.set(0.36, 0.92, 0.14);
+      this.root.add(sword);
+    }
+    this.currentSwordMesh = sword;
+  }
+
+  public async equipShield(shieldId: string): Promise<void> {
+    if (this.currentShieldMesh && this.currentShieldMesh.parent) {
+      this.currentShieldMesh.parent.remove(this.currentShieldMesh);
+    }
+    const loaded = await this.assetLoader.load(`/assets/weapons/${shieldId}.glb`, false);
+    const shield = loaded.scene;
+    shield.position.set(-0.06, 0.04, 0.08);
+    shield.rotation.set(0, -Math.PI * 0.42, 0);
+    if (this.handLBone) {
+      this.handLBone.add(shield);
+    } else {
+      shield.position.set(-0.4, 1.05, 0.1);
+      this.root.add(shield);
+    }
+    this.currentShieldMesh = shield;
+  }
+
+  public playAnim(name: PlayerAnimState, fadeSeconds = 0.16, timeScale = 1.0): void {
+    const next = this.actions.get(name);
+    if (!next) return;
+    if (this.currentAnim === name && next.isRunning()) {
+      next.timeScale = timeScale;
+      return;
+    }
+    const prev = this.actions.get(this.currentAnim);
+    next.reset();
+    next.timeScale = timeScale;
+    next.play();
+    if (prev && prev !== next) {
+      prev.crossFadeTo(next, fadeSeconds, false);
+    }
+    this.currentAnim = name;
+  }
+
+  public takeDamage(amount: number): void {
+    if (this.isDead || this.isDodging) return;
+    let finalDmg = amount;
+    if (this.isBlocking && this.stamina >= 12) {
+      finalDmg = Math.round(amount * 0.22);
+      this.stamina = Math.max(0, this.stamina - 16);
+      this.events.emit('audio:sfx', { name: 'shield_block', intensity: 1.0 });
+      this.events.emit('combat:hit', {
+        position: { x: this.position.x, y: this.position.y + 1.2, z: this.position.z },
+        heavy: false,
+        blocked: true,
+      });
+    } else {
+      this.hitStunTimer = 0.28;
+      this.playAnim('Hit', 0.08);
+      this.events.emit('audio:sfx', { name: 'sword_hit', intensity: 0.9 });
+    }
+    this.hp = Math.max(0, this.hp - finalDmg);
+    this.events.emit('player:damaged', { amount: finalDmg, hp: this.hp, maxHp: this.maxHp });
+    if (this.hp <= 0) {
+      this.isDead = true;
+      this.playAnim('Defeat', 0.15);
+    }
+  }
+
+  public healFull(): void {
+    this.hp = this.maxHp;
+    this.stamina = this.maxStamina;
+    this.isDead = false;
+    this.playAnim('Idle', 0.15);
+    this.events.emit('player:healed', { amount: this.maxHp, hp: this.hp, maxHp: this.maxHp });
+  }
+
+  public teleport(pos: THREE.Vector3, yaw?: number): void {
+    this.position.copy(pos);
+    this.physics.teleportPlayer(pos);
+    this.root.position.copy(pos);
+    if (yaw !== undefined) {
+      this.facingYaw = yaw;
+      this.root.rotation.y = yaw;
+    }
+  }
+
+  public update(
+    dt: number,
+    input: InputManager,
+    cameraCtrl: ThirdPersonCamera,
+    allowControl: boolean,
+  ): void {
+    if (this.mixer) this.mixer.update(dt);
+    if (this.isDead) return;
+
+    // Combo decay timer
+    if (this.comboResetTimer > 0) {
+      this.comboResetTimer -= dt;
+      if (this.comboResetTimer <= 0) this.comboIndex = 0;
+    }
+
+    if (!allowControl) {
+      this.isBlocking = false;
+      return;
+    }
+
+    if (this.hitStunTimer > 0) {
+      this.hitStunTimer -= dt;
+      return;
+    }
+
+    // Dodge roll active
+    if (this.dodgeTimer > 0) {
+      this.dodgeTimer -= dt;
+      this.isDodging = this.dodgeTimer > 0.08;
+      const move = this.dodgeDir.clone().multiplyScalar(8.8 * dt);
+      this.position.copy(this.physics.movePlayer(move, dt));
+      this.root.position.copy(this.position);
+      return;
+    }
+    this.isDodging = false;
+
+    // Attack active window
+    if (this.attackTimer > 0) {
+      this.attackTimer -= dt;
+      const hitPoint = this.currentAttackHeavy ? 0.36 : 0.22;
+      if (!this.attackHitTriggered && this.attackTimer <= hitPoint) {
+        this.attackHitTriggered = true;
+        const baseDmg = this.equippedSwordId === 'espada_conhecimento' ? 36 : 22;
+        const dmg = Math.round(
+          (baseDmg + this.attackDamageBonus) * (this.currentAttackHeavy ? 1.55 : 1 + this.comboIndex * 0.15),
+        );
+        const dir = new THREE.Vector3(Math.sin(this.facingYaw), 0, Math.cos(this.facingYaw));
+        this.onAttackHit?.({
+          origin: this.position.clone().add(new THREE.Vector3(0, 1.1, 0)),
+          direction: dir,
+          damage: dmg,
+          range: this.currentAttackHeavy ? 2.85 : 2.45,
+          heavy: this.currentAttackHeavy,
+        });
+      }
+      // Subtle forward lunge during strike
+      const lunge = new THREE.Vector3(Math.sin(this.facingYaw), 0, Math.cos(this.facingYaw)).multiplyScalar(1.4 * dt);
+      this.position.copy(this.physics.movePlayer(lunge, dt));
+      this.root.position.copy(this.position);
+      return;
+    }
+
+    // Shield block (RMB)
+    this.isBlocking = input.isMouseDown(2) && this.stamina > 5;
+
+    // Trigger Light Attack (LMB) or Heavy Attack (Q)
+    if (input.wasMousePressed(0) && !this.isBlocking && this.stamina >= 14) {
+      this.startAttack(false);
+      return;
+    }
+    if (input.wasActionPressed('heavyAttack') && !this.isBlocking && this.stamina >= 26) {
+      this.startAttack(true);
+      return;
+    }
+
+    // Movement vector relative to camera
+    const fwd = cameraCtrl.getForwardXZ();
+    const right = cameraCtrl.getRightXZ();
+    const moveDir = new THREE.Vector3();
+    if (input.isActionDown('forward')) moveDir.add(fwd);
+    if (input.isActionDown('backward')) moveDir.sub(fwd);
+    if (input.isActionDown('right')) moveDir.add(right);
+    if (input.isActionDown('left')) moveDir.sub(right);
+
+    const hasMove = moveDir.lengthSq() > 0.001;
+    if (hasMove) moveDir.normalize();
+
+    // Dodge (Alt)
+    if (input.wasActionPressed('dodge') && this.stamina >= 22) {
+      this.stamina = Math.max(0, this.stamina - 22);
+      this.dodgeTimer = 0.42;
+      this.isDodging = true;
+      this.dodgeDir.copy(hasMove ? moveDir : new THREE.Vector3(Math.sin(this.facingYaw), 0, Math.cos(this.facingYaw)));
+      this.facingYaw = Math.atan2(this.dodgeDir.x, this.dodgeDir.z);
+      this.root.rotation.y = this.facingYaw;
+      this.playAnim('Dodge', 0.08, 1.3);
+      return;
+    }
+
+    // Jump (Space)
+    if (input.wasActionPressed('jump') && this.physics.isGrounded) {
+      if (this.physics.jump(7.2)) {
+        this.playAnim('Jump', 0.08, 1.15);
+      }
+    }
+
+    // Speed & Stamina management
+    const sprinting = hasMove && input.isActionDown('sprint') && !this.isBlocking && this.stamina > 8;
+    const speed = this.isBlocking ? 2.4 : sprinting ? 7.4 : 4.8;
+    if (sprinting) {
+      this.stamina = Math.max(0, this.stamina - 18 * dt);
+    } else {
+      const regen = this.isBlocking ? 7 : 22;
+      this.stamina = Math.min(this.maxStamina, this.stamina + regen * dt);
+    }
+    this.events.emit('player:stamina', { stamina: this.stamina, maxStamina: this.maxStamina });
+
+    const deltaMove = moveDir.clone().multiplyScalar(speed * dt);
+    const prevPos = this.position.clone();
+    this.position.copy(this.physics.movePlayer(deltaMove, dt));
+    this.root.position.copy(this.position);
+
+    const actualSpeed = this.position.distanceTo(prevPos) / Math.max(dt, 0.001);
+
+    // Smooth character rotation toward movement direction
+    if (hasMove) {
+      const targetYaw = Math.atan2(moveDir.x, moveDir.z);
+      let diff = targetYaw - this.facingYaw;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      this.facingYaw += diff * Math.min(1, dt * 11);
+      this.root.rotation.y = this.facingYaw;
+
+      // Footsteps audio synchronized to stride
+      if (this.physics.isGrounded) {
+        this.footstepTimer -= dt;
+        if (this.footstepTimer <= 0) {
+          this.footstepTimer = sprinting ? 0.30 : 0.44;
+          this.events.emit('audio:sfx', { name: 'footstep', intensity: sprinting ? 0.9 : 0.6 });
+        }
+      }
+    }
+
+    // Locomotion animation with foot-sliding prevention (timeScale matched to real velocity)
+    if (!this.physics.isGrounded) {
+      this.playAnim('Jump', 0.12);
+    } else if (this.isBlocking) {
+      this.playAnim('Block', 0.12);
+    } else if (actualSpeed > 5.8) {
+      this.playAnim('Sprint', 0.14, THREE.MathUtils.clamp(actualSpeed / 6.8, 0.85, 1.35));
+    } else if (actualSpeed > 2.2) {
+      this.playAnim('Run', 0.14, THREE.MathUtils.clamp(actualSpeed / 4.6, 0.8, 1.25));
+    } else if (actualSpeed > 0.35) {
+      this.playAnim('Walk', 0.14, THREE.MathUtils.clamp(actualSpeed / 2.2, 0.7, 1.2));
+    } else {
+      this.playAnim('Idle', 0.18);
+    }
+  }
+
+  private startAttack(heavy: boolean): void {
+    this.stamina = Math.max(0, this.stamina - (heavy ? 26 : 14));
+    this.currentAttackHeavy = heavy;
+    this.attackTimer = heavy ? 0.68 : 0.44;
+    this.attackHitTriggered = false;
+    this.comboIndex = heavy ? 0 : (this.comboIndex + 1) % 3;
+    this.comboResetTimer = 1.4;
+    this.playAnim(heavy ? 'AttackHeavy' : 'AttackLight', 0.06, heavy ? 1.0 : 1.25);
+    this.events.emit('audio:sfx', { name: 'sword_swing', intensity: heavy ? 1.0 : 0.75 });
+  }
+}
