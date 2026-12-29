@@ -1,0 +1,34 @@
+{
+  "labB": {
+    "01_hero_1080p.png": {
+      "renderMs": 9819.4,
+      "calls": 24,
+      "triangles": 4288308,
+      "geometries": 72,
+      "textures": 61,
+      "backend": "WebGPURenderer (WebGL2 NodeBackend Fallback)",
+      "isNativeWebGPU": false
+    },
+    "02_building_closeup_1080p.png": {
+      "renderMs": 12.3,
+      "calls": 27,
+      "triangles": 2979492,
+      "geometries": 72,
+      "textures": 61,
+      "backend": "WebGPURenderer (WebGL2 NodeBackend Fallback)",
+      "isNativeWebGPU": false
+    },
+    "03_trees_puddle_1080p.png": {
+      "renderMs": 14.7,
+      "calls": 30,
+      "triangles": 3950156,
+      "geometries": 72,
+      "textures": 61,
+      "backend": "WebGPURenderer (WebGL2 NodeBackend Fallback)",
+      "isNativeWebGPU": false
+    }
+  },
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}

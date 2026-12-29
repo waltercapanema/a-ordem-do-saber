@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>LAB B — Three.js WebGPURenderer + TSL | A Ordem do Saber Visual R&amp;D Lab</title>
+    <style>
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0d1018; font-family: system-ui, sans-serif; color: #e8e2d5; }
+      canvas { display: block; width: 100%; height: 100%; }
+      #lab-badge {
+        position: fixed; top: 12px; left: 12px; z-index: 10;
+        background: rgba(10, 14, 22, 0.84); border: 1px solid #06b2b2;
+        padding: 8px 14px; border-radius: 6px; font-size: 13px; letter-spacing: 0.4px;
+      }
+      #lab-badge b { color: #d4a854; }
+    </style>
+  </head>
+  <body>
+    <div id="lab-badge"><b>LAB B</b> — Three.js WebGPURenderer + TSL | <span id="backend-tag">Inicializando...</span></div>
+    <canvas id="lab-canvas"></canvas>
+    <script type="module">
+      import * as THREE from 'three';
+      import * as THREE_GPU from 'three/webgpu';
+      import { pass } from 'three/tsl';
+      import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+      import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
+      import { buildSharedRDScene } from './rd-lab/sceneFactory.ts';
+
+      const canvas = document.getElementById('lab-canvas');
+      const renderer = new THREE_GPU.WebGPURenderer({ canvas, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.shadowMap.enabled = true;
+      await renderer.init();
+
+      const isNativeWebGPU = Boolean(renderer.backend && renderer.backend.isWebGPUBackend);
+      const backendName = isNativeWebGPU ? 'WebGPU (Native)' : 'WebGPURenderer (WebGL2 NodeBackend Fallback)';
+      document.getElementById('backend-tag').textContent = backendName;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 350);
+      const controls = new OrbitControls(camera, canvas);
+      controls.target.set(1.2, 2.1, -4.2);
+      controls.enableDamping = true;
+
+      const envTex = await new Promise((resolve) => {
+        new RGBELoader().load('/assets/textures/belfast_sunset_puresky_1k.hdr', (hdr) => {
+          hdr.mapping = THREE.EquirectangularReflectionMapping;
+          resolve(hdr);
+        }, undefined, () => resolve(null));
+      });
+
+      const handles = await buildSharedRDScene(scene, camera, envTex);
+
+      // TSL PostProcessing Node Graph (pass -> toneMapping)
+      const postProcessing = new THREE_GPU.PostProcessing(renderer);
+      const scenePass = pass(scene, camera);
+      postProcessing.outputNode = scenePass.getTextureNode('output');
+
+      let usePostFX = true;
+      const clock = new THREE.Clock();
+
+      const renderOnce = async () => {
+        const t0 = performance.now();
+        if (usePostFX) await postProcessing.renderAsync();
+        else await renderer.renderAsync(scene, camera);
+        return {
+          renderMs: +(performance.now() - t0).toFixed(2),
+          calls: renderer.info.render.calls,
+          triangles: renderer.info.render.triangles,
+          geometries: renderer.info.memory.geometries,
+          textures: renderer.info.memory.textures,
+          backend: backendName,
+          isNativeWebGPU,
+        };
+      };
+
+      const animate = async () => {
+        if (!window.__CAPTURE_PAUSE__) {
+          handles.update(clock.getElapsedTime());
+          controls.update();
+          await renderOnce();
+          requestAnimationFrame(animate);
+        }
+      };
+
+      window.__RD_LAB__ = {
+        lab: 'LAB_B_WEBGPU_TSL',
+        renderer,
+        handles,
+        setSize(w, h) {
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        },
+        setExperiment(key, val) {
+          if (key === 'postfx') { usePostFX = val; handles.flags.postfx = val; return; }
+          handles.setExperiment(key, val);
+        },
+        setCamera(pos, look) {
+          handles.setCamera(pos, look);
+          controls.target.set(look[0], look[1], look[2]);
+        },
+        async showIsolatedQC(url) {
+          await handles.showIsolatedQC(url);
+        },
+        renderOnce,
+        async snap() {
+          const stats = await renderOnce();
+          return { dataUrl: canvas.toDataURL('image/png'), stats };
+        },
+      };
+
+      animate();
+    </script>
+  </body>
+</html>

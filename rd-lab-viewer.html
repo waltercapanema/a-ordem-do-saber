@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Visualizador Independente glTF (Babylon.js) | Visual R&amp;D Lab</title>
+    <style>
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #141822; }
+      canvas { width: 100%; height: 100%; display: block; }
+    </style>
+    <script src="https://cdn.babylonjs.com/babylon.js"></script>
+    <script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
+  </head>
+  <body>
+    <canvas id="babylon-canvas"></canvas>
+    <script>
+      const canvas = document.getElementById('babylon-canvas');
+      const engine = new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true });
+      const scene = new BABYLON.Scene(engine);
+      scene.clearColor = new BABYLON.Color4(0.14, 0.16, 0.21, 1);
+
+      const camera = new BABYLON.ArcRotateCamera('cam', -Math.PI / 2 + 0.45, Math.PI / 2.5, 4, BABYLON.Vector3.Zero(), scene);
+      const sun = new BABYLON.DirectionalLight('sun', new BABYLON.Vector3(-0.5, -0.8, -0.6), scene);
+      sun.intensity = 2.6;
+      sun.diffuse = new BABYLON.Color3(1.0, 0.88, 0.72);
+      const hemi = new BABYLON.HemisphereLight('hemi', new BABYLON.Vector3(0, 1, 0), scene);
+      hemi.intensity = 0.85;
+      hemi.groundColor = new BABYLON.Color3(0.25, 0.20, 0.16);
+      scene.imageProcessingConfiguration.toneMappingEnabled = true;
+      scene.imageProcessingConfiguration.toneMappingType = BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;
+
+      let loadedMeshes = [];
+      window.__INDEPENDENT_VIEWER__ = {
+        async loadAndSnap(url) {
+          for (const m of loadedMeshes) m.dispose();
+          loadedMeshes = [];
+          const lastSlash = url.lastIndexOf('/');
+          const rootUrl = url.slice(0, lastSlash + 1);
+          const fileName = url.slice(lastSlash + 1);
+          const res = await BABYLON.SceneLoader.ImportMeshAsync('', rootUrl, fileName, scene);
+          loadedMeshes = res.meshes;
+          // Auto-frame bounding box
+          let min = new BABYLON.Vector3(1e9, 1e9, 1e9);
+          let max = new BABYLON.Vector3(-1e9, -1e9, -1e9);
+          for (const m of loadedMeshes) {
+            m.computeWorldMatrix(true);
+            const b = m.getBoundingInfo();
+            if (!b) continue;
+            min = BABYLON.Vector3.Minimize(min, b.boundingBox.minimumWorld);
+            max = BABYLON.Vector3.Maximize(max, b.boundingBox.maximumWorld);
+          }
+          const center = min.add(max).scale(0.5);
+          const rad = Math.max(0.3, max.subtract(min).length() * 0.5);
+          camera.setTarget(center);
+          camera.radius = rad * 2.55;
+          camera.alpha = -Math.PI / 2 + 0.48;
+          camera.beta = Math.PI / 2.4;
+          scene.render();
+          scene.render();
+          return canvas.toDataURL('image/png');
+        },
+      };
+    </script>
+  </body>
+</html>
