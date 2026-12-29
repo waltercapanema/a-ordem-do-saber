@@ -159,11 +159,16 @@ export class AtmosphereSystem {
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const dustTex = this.createRadialGlowTexture(
+      'rgba(255, 232, 185, 0.85)',
+      'rgba(255, 198, 120, 0.25)',
+    );
     const mat = new THREE.PointsMaterial({
       color: 0xffdfa8,
-      size: 0.11,
+      map: dustTex,
+      size: 0.14,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.35,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
@@ -181,11 +186,16 @@ export class AtmosphereSystem {
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const emberTex = this.createRadialGlowTexture(
+      'rgba(255, 175, 85, 0.95)',
+      'rgba(255, 95, 30, 0.35)',
+    );
     const mat = new THREE.PointsMaterial({
       color: 0xff8a3d,
-      size: 0.08,
+      map: emberTex,
+      size: 0.11,
       transparent: true,
-      opacity: 0.8,
+      opacity: 0.72,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });

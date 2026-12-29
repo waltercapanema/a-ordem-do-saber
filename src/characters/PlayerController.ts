@@ -30,7 +30,7 @@ export interface AttackEvent {
 
 export class PlayerController {
   public root = new THREE.Group();
-  public position = new THREE.Vector3(0, 0, 22);
+  public position = new THREE.Vector3(-1.2, 0, 12.0);
   public facingYaw = Math.PI;
   public hp = 120;
   public maxHp = 120;
@@ -168,6 +168,18 @@ export class PlayerController {
     this.equippedSwordId = swordId;
     if (this.currentSwordMesh && this.currentSwordMesh.parent) {
       this.currentSwordMesh.parent.remove(this.currentSwordMesh);
+      this.currentSwordMesh = null;
+    }
+    // If the hero warrior model has an integrated sculpted sword (no separate Hand_R bone),
+    // keep it clean without floating duplicates and add a subtle turquoise knowledge aura on upgrade.
+    if (!this.handRBone) {
+      if (swordId === 'espada_conhecimento') {
+        const aura = new THREE.PointLight(0x06b2b2, 2.2, 3.2);
+        aura.position.set(0.45, 0.95, 0.25);
+        this.root.add(aura);
+        this.currentSwordMesh = aura;
+      }
+      return;
     }
     const url =
       swordId === 'espada_conhecimento'
@@ -175,44 +187,35 @@ export class PlayerController {
         : '/assets/weapons/espada_iniciacao.glb';
     const loaded = await this.assetLoader.load(url, false);
     const sword = loaded.scene;
-    if (this.handRBone) {
-      if (this.isMixamoRig) {
-        // Calibrated palm-grip transform in Mixamo cm space (1.1 cm offset -> < 2 cm protocol target!)
-        sword.scale.setScalar(100);
-        sword.position.set(0.0, 1.1, 0.4);
-        sword.rotation.set(Math.PI * 0.5, 0, Math.PI * 0.5);
-      } else {
-        sword.position.set(0, 0.012, 0.005);
-        sword.rotation.set(Math.PI * 0.48, 0, 0);
-      }
-      this.handRBone.add(sword);
+    if (this.isMixamoRig) {
+      sword.scale.setScalar(100);
+      sword.position.set(0.0, 1.1, 0.4);
+      sword.rotation.set(Math.PI * 0.5, 0, Math.PI * 0.5);
     } else {
-      sword.position.set(0.36, 0.92, 0.14);
-      this.root.add(sword);
+      sword.position.set(0, 0.012, 0.005);
+      sword.rotation.set(Math.PI * 0.48, 0, 0);
     }
+    this.handRBone.add(sword);
     this.currentSwordMesh = sword;
   }
 
   public async equipShield(shieldId: string): Promise<void> {
     if (this.currentShieldMesh && this.currentShieldMesh.parent) {
       this.currentShieldMesh.parent.remove(this.currentShieldMesh);
+      this.currentShieldMesh = null;
     }
+    if (!this.handLBone) return;
     const loaded = await this.assetLoader.load(`/assets/weapons/${shieldId}.glb`, false);
     const shield = loaded.scene;
-    if (this.handLBone) {
-      if (this.isMixamoRig) {
-        shield.scale.setScalar(100);
-        shield.position.set(0, 10, 6);
-        shield.rotation.set(Math.PI * 0.5, Math.PI * 0.5, 0);
-      } else {
-        shield.position.set(-0.06, 0.04, 0.08);
-        shield.rotation.set(0, -Math.PI * 0.42, 0);
-      }
-      this.handLBone.add(shield);
+    if (this.isMixamoRig) {
+      shield.scale.setScalar(100);
+      shield.position.set(0, 10, 6);
+      shield.rotation.set(Math.PI * 0.5, Math.PI * 0.5, 0);
     } else {
-      shield.position.set(-0.4, 1.05, 0.1);
-      this.root.add(shield);
+      shield.position.set(-0.06, 0.04, 0.08);
+      shield.rotation.set(0, -Math.PI * 0.42, 0);
     }
+    this.handLBone.add(shield);
     this.currentShieldMesh = shield;
   }
 

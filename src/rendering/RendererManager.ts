@@ -81,19 +81,18 @@ export class RendererManager {
     this.renderer.toneMappingExposure = 0.96;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-    // Golden-hour Afterlight Hybrid Lighting:
-    // 1. Hemisphere sky-ground ambient kept restrained so shadows stay rich & cool
-    this.hemiLight = new THREE.HemisphereLight(0xffc78e, 0x2c3c57, 0.42);
+    // Golden-hour Lighting calibrated to referencias/referencia_oficial_usuario.jpg:
+    // Warm sunlit upper-left key raking across cobblestones & Tavern facade + cool atmospheric blue shadows
+    this.hemiLight = new THREE.HemisphereLight(0xffd29e, 0x364a66, 0.52);
     this.scene.add(this.hemiLight);
 
-    // 2. Low-angle warm sunset directional key light casting long cinematic shadows
-    this.sunLight = new THREE.DirectionalLight(0xffa452, 3.15);
-    this.sunLight.position.set(38, 17, -26);
+    this.sunLight = new THREE.DirectionalLight(0xffb566, 3.4);
+    this.sunLight.position.set(-34, 21, -24);
     this.sunLight.castShadow = true;
     this.sunLight.shadow.mapSize.set(2048, 2048);
     this.sunLight.shadow.camera.near = 2;
     this.sunLight.shadow.camera.far = 115;
-    const d = 40;
+    const d = 38;
     this.sunLight.shadow.camera.left = -d;
     this.sunLight.shadow.camera.right = d;
     this.sunLight.shadow.camera.top = d;
@@ -103,9 +102,9 @@ export class RendererManager {
     this.scene.add(this.sunLight);
     this.scene.add(this.sunLight.target);
 
-    // 3. Cool twilight rim/bounce light from opposite side for cinematic depth
-    this.rimFillLight = new THREE.DirectionalLight(0x557ab8, 0.58);
-    this.rimFillLight.position.set(-30, 12, 26);
+    // Subtle cool twilight bounce from opposite right side
+    this.rimFillLight = new THREE.DirectionalLight(0x6b8ec4, 0.55);
+    this.rimFillLight.position.set(28, 12, 24);
     this.scene.add(this.rimFillLight);
 
     // 4. Afterlight Spherical Harmonics LightProbe for dynamic actors (warm bounce + cool sky)

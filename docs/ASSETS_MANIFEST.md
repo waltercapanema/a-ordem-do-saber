@@ -52,5 +52,28 @@ Todos os assets externos utilizados neste projeto possuem licença **CC0 1.0 Uni
 ## 4. Referências Artísticas e Áudio
 | Recurso | Origem | Licença | Finalidade |
 |---|---|---|---|
-| `referencias/{vila_iniciacao,taverna_interior,guerreiro_ordem_saber}_concept.jpg` | Geradas para direção artística do projeto | Original do Projeto | Direção visual e validação de screenshots |
+| `referencias/referencia_oficial_usuario.jpg` | Referência oficial fornecida pelo desenvolvedor | Direção Artística do Projeto | Referência visual principal da cena Hero Street Slice (`v4.0`) |
+| `referencias/{vila_iniciacao,taverna_interior,guerreiro_ordem_saber}_concept.jpg` | Geradas para direção artística inicial do projeto | Original do Projeto | Direção visual complementar |
 | Áudio (`src/audio/AudioManager.ts`) | Síntese procedural via Web Audio API | Original do Projeto | Música modal medieval, passos, aço, escudo, porta e fanfarra |
+
+## 5. Reconstrução Artística `v4.0` — Hero Street Slice (CC0 1.0)
+Todos os modelos abaixo substituíram os assets procedurais e o manequim Xbot em `v4.0`, passando por validação individual em Blender Cycles (`tools/blender/inspect_hero_assets.py`) e normalização de escala/aterramento (`tools/blender/prepare_hero_slice_v4.py`).
+
+| Arquivo | Origem | Licença | Tamanho Aprox. | Finalidade |
+|---|---|---|---|---|
+| `assets/characters/guerreiro_ordem.glb` | `mintdotgg/free-3d-models` (`warrior_knight.glb`) refinado em Blender | CC0 1.0 | ~2,07 MB | Protagonista cavaleiro medieval em cota de malha, rosto humano, espada e escudo (zero T-pose) |
+| `assets/characters/sentinela_inimigo.glb` | `mintdotgg/free-3d-models` (`enemy_knight.glb`) refinado em Blender | CC0 1.0 | ~1,74 MB | Inimigo cavaleiro em armadura completa de placas (pedestal removido, botas preservadas) |
+| `assets/characters/mestre_aldric.glb` | `mintdotgg/free-3d-models` (`npc_innkeeper.glb`) refinado em Blender | CC0 1.0 | ~1,34 MB | NPC Mestre Aldric (taverneiro barbado com avental e caneca) |
+| `assets/hero_v4/tavern_ready.glb` | `mintdotgg/free-3d-models` (`tavern_hero.glb`) | CC0 1.0 | ~3,27 MB | Taverna do Saber em pedra esculpida, enxaimel e arco de madeira (9,80 m) |
+| `assets/hero_v4/house1_ready.glb` | `mintdotgg/free-3d-models` (`house_hero_1.glb`) | CC0 1.0 | ~2,85 MB | Casa medieval em enxaimel e alvenaria esculpida (9,20 m) |
+| `assets/hero_v4/house2_ready.glb` | `mintdotgg/free-3d-models` (`house_hero_2.glb`) | CC0 1.0 | ~1,97 MB | Forja medieval aberta com lareira acesa e bigorna (6,20 m) |
+| `assets/hero_v4/gatehouse_ready.glb` | `mintdotgg/free-3d-models` (`gatehouse_hero.glb`) | CC0 1.0 | ~2,83 MB | Portão fortificado com torres cilíndricas ameadas e grade de ferro (12,50 m) |
+| `assets/hero_v4/cart_ready.glb` | `mintdotgg/free-3d-models` (`wooden_cart.glb`) | CC0 1.0 | ~2,42 MB | Carroça medieval de madeira (2,50 m) |
+| `assets/hero_v4/hero_tree_ph.glb` | Poly Haven (`island_tree_02`, decimada em Blender) | CC0 1.0 | ~6,40 MB | Árvore retorcida fotorrealista com folhas fotográficas |
+| `assets/hero_v4/ph_rocks/rock_moss_set_01_1k.gltf` | Poly Haven (`rock_moss_set_01`) | CC0 1.0 | ~1,47 MB | Conjunto fotogramétrico de rochas com musgo |
+| `assets/hero_v4/ph_grass/grass_medium_01_1k.gltf` | Poly Haven (`grass_medium_01`) | CC0 1.0 | ~1,03 MB | Tufos de grama natural nas bordas do calçamento |
+| `assets/hero_v4/ph_fern/fern_02_1k.gltf` | Poly Haven (`fern_02`) | CC0 1.0 | ~183 KB | Samambaias fotogramétricas |
+| `assets/hero_v4/ph_bucket/wooden_bucket_01_1k.gltf` | Poly Haven (`wooden_bucket_01`) | CC0 1.0 | ~162 KB | Balde medieval de madeira junto à taverna |
+| `assets/hero_v4/cobble_street_3d.glb` | `tools/blender/prepare_hero_slice_v4.py` + Poly Haven 2K PBR | Original / CC0 1.0 | ~253 KB | Malha 3D deslocada de paralelepípedos com abaulamento e trilhos de carroça |
+| `assets/hero_v4/alpine_vista.glb` | `tools/blender/prepare_hero_slice_v4.py` | Original do Projeto | ~137 KB | Cordilheira alpina deslocada com gradação floresta/rocha/neve ao fundo |
+

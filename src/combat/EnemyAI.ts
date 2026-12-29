@@ -98,8 +98,6 @@ export class EnemyAI {
         sword.scene.rotation.set(Math.PI * 0.48, 0, 0);
       }
       (handR as THREE.Object3D).add(sword.scene);
-    } else {
-      this.root.add(sword.scene);
     }
 
     // Grounded contact shadow beneath enemy

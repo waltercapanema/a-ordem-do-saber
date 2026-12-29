@@ -49,8 +49,8 @@ export class GameEngine {
   private elapsed = 0;
   private activeInteractionId: string | null = null;
   private currentQuestion: LegalQuestion | null = null;
-  private savedExteriorPos = new THREE.Vector3(-8.2, 0, 5.8);
-  private savedExteriorYaw = Math.PI * 0.5;
+  private savedExteriorPos = new THREE.Vector3(3.0, 0, 5.2);
+  private savedExteriorYaw = -Math.PI * 0.5;
   private telemetryTimer = 0;
   private rewardCameraTimer = 0;
 
