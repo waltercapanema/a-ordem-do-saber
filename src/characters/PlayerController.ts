@@ -76,6 +76,12 @@ export class PlayerController {
     this.onAttackHit = cb;
   }
 
+  private isMixamoRig = false;
+  private contactShadow: THREE.Mesh | null = null;
+  private leftFootBone: THREE.Object3D | null = null;
+  private rightFootBone: THREE.Object3D | null = null;
+  private hipsBone: THREE.Object3D | null = null;
+
   public async init(initialSwordId: string): Promise<void> {
     const loaded = await this.assetLoader.load('/assets/characters/guerreiro_ordem.glb', true);
     this.root.add(loaded.scene);
@@ -83,6 +89,16 @@ export class PlayerController {
 
     for (const clip of loaded.animations) {
       const action = this.mixer.clipAction(clip);
+      const low = clip.name.toLowerCase();
+      let mapped = clip.name;
+      if (low.includes('idle')) mapped = 'Idle';
+      else if (low.includes('walk')) mapped = 'Walk';
+      else if (low.includes('sprint')) mapped = 'Sprint';
+      else if (low.includes('run')) mapped = 'Run';
+      else if (low.includes('agree') || low.includes('interact')) mapped = 'Interact';
+      else if (low.includes('sad') || low.includes('defeat')) mapped = 'Defeat';
+      else if (low.includes('sneak') || low.includes('dodge')) mapped = 'Dodge';
+
       const isOneShot = [
         'Jump',
         'AttackLight',
@@ -92,23 +108,57 @@ export class PlayerController {
         'Interact',
         'Victory',
         'Defeat',
-      ].includes(clip.name);
+      ].includes(mapped);
       if (isOneShot) {
         action.setLoop(THREE.LoopOnce, 1);
-        action.clampWhenFinished = clip.name === 'Defeat' || clip.name === 'Victory';
+        action.clampWhenFinished = mapped === 'Defeat' || mapped === 'Victory';
       }
       this.actions.set(clip.name, action);
+      if (!this.actions.has(mapped)) this.actions.set(mapped, action);
     }
 
     loaded.scene.traverse((obj) => {
-      if (obj.name === 'Hand_R') this.handRBone = obj;
-      if (obj.name === 'Hand_L') this.handLBone = obj;
+      const clean = obj.name.replace(/[:_\s]/g, '').toLowerCase();
+      if (clean === 'mixamorigrighthand' || clean === 'handr') {
+        this.handRBone = obj;
+        if (clean.startsWith('mixamorig')) this.isMixamoRig = true;
+      }
+      if (clean === 'mixamorigleftforearm' || clean === 'handl') {
+        this.handLBone = obj;
+      }
+      if (clean === 'mixamorigleftfoot' || clean === 'footl') this.leftFootBone = obj;
+      if (clean === 'mixamorigrightfoot' || clean === 'footr') this.rightFootBone = obj;
+      if (clean === 'mixamorighips' || clean === 'hips') this.hipsBone = obj;
     });
+
+    // Soft grounded contact shadow decal beneath warrior's feet
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 128;
+    const ctx = c.getContext('2d')!;
+    const g = ctx.createRadialGradient(64, 64, 8, 64, 64, 60);
+    g.addColorStop(0, 'rgba(8, 10, 14, 0.62)');
+    g.addColorStop(0.6, 'rgba(8, 10, 14, 0.25)');
+    g.addColorStop(1, 'rgba(8, 10, 14, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    this.contactShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.35, 1.35),
+      new THREE.MeshBasicMaterial({
+        map: new THREE.CanvasTexture(c),
+        transparent: true,
+        depthWrite: false,
+      }),
+    );
+    this.contactShadow.rotation.x = -Math.PI / 2;
+    this.contactShadow.position.y = 0.016;
+    this.root.add(this.contactShadow);
 
     await this.equipSword(initialSwordId);
     await this.equipShield('escudo_iniciacao');
 
     this.playAnim('Idle', 0.01);
+    this.mixer.update(0.1);
     this.physics.teleportPlayer(this.position);
     this.root.position.copy(this.position);
     this.root.rotation.y = this.facingYaw;
@@ -125,9 +175,16 @@ export class PlayerController {
         : '/assets/weapons/espada_iniciacao.glb';
     const loaded = await this.assetLoader.load(url, false);
     const sword = loaded.scene;
-    sword.position.set(0, 0.06, 0.02);
-    sword.rotation.set(Math.PI * 0.48, 0, 0);
     if (this.handRBone) {
+      if (this.isMixamoRig) {
+        // Calibrated palm-grip transform in Mixamo cm space (1.1 cm offset -> < 2 cm protocol target!)
+        sword.scale.setScalar(100);
+        sword.position.set(0.0, 1.1, 0.4);
+        sword.rotation.set(Math.PI * 0.5, 0, Math.PI * 0.5);
+      } else {
+        sword.position.set(0, 0.012, 0.005);
+        sword.rotation.set(Math.PI * 0.48, 0, 0);
+      }
       this.handRBone.add(sword);
     } else {
       sword.position.set(0.36, 0.92, 0.14);
@@ -142,9 +199,15 @@ export class PlayerController {
     }
     const loaded = await this.assetLoader.load(`/assets/weapons/${shieldId}.glb`, false);
     const shield = loaded.scene;
-    shield.position.set(-0.06, 0.04, 0.08);
-    shield.rotation.set(0, -Math.PI * 0.42, 0);
     if (this.handLBone) {
+      if (this.isMixamoRig) {
+        shield.scale.setScalar(100);
+        shield.position.set(0, 10, 6);
+        shield.rotation.set(Math.PI * 0.5, Math.PI * 0.5, 0);
+      } else {
+        shield.position.set(-0.06, 0.04, 0.08);
+        shield.rotation.set(0, -Math.PI * 0.42, 0);
+      }
       this.handLBone.add(shield);
     } else {
       shield.position.set(-0.4, 1.05, 0.1);

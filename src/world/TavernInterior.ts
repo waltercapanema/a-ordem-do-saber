@@ -193,9 +193,16 @@ export class TavernInterior {
     this.group.add(aldricObj);
     this.aldricMixer = new THREE.AnimationMixer(aldricObj);
     for (const clip of aldric.animations) {
-      this.aldricActions.set(clip.name, this.aldricMixer.clipAction(clip));
+      const act = this.aldricMixer.clipAction(clip);
+      this.aldricActions.set(clip.name, act);
+      const low = clip.name.toLowerCase();
+      if (low.includes('idle') && !this.aldricActions.has('Idle')) this.aldricActions.set('Idle', act);
+      if ((low.includes('talk') || low.includes('agree')) && !this.aldricActions.has('Talk')) {
+        this.aldricActions.set('Talk', act);
+      }
     }
     this.setAldricTalking(false);
+    this.aldricMixer.update(0.1);
 
     // Warm candlelight & fireplace lights
     const lightSpecs: [number, number, number, number, number][] = [

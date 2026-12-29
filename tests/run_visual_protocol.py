@@ -14,7 +14,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-OUT_DIR = os.path.join(ROOT, "docs", "audit", "protocol")
+OUT_DIR = os.path.join(ROOT, "docs", "audit", "v3")
 os.makedirs(OUT_DIR, exist_ok=True)
 
 
@@ -187,7 +187,7 @@ def run_protocol(url: str = "http://localhost:5173"):
         snap_canvas("12_diag_uv.png")
         page.evaluate("() => window.__ORDEM_DO_SABER__.setDiagnosticMode('none')")
 
-        # --- SECTION 8: Biomechanics (Hand-to-Sword-Hilt World Distance across 7 poses) ---
+        # --- SECTION 8: Biomechanics (Hand-to-Sword-Hilt World Distance across 7 poses + Foot Sliding) ---
         poses = ["Idle", "Walk", "Run", "AttackLight", "Block", "Dodge", "Interact"]
         for pose in poses:
             dist = page.evaluate(
@@ -195,7 +195,7 @@ def run_protocol(url: str = "http://localhost:5173"):
                     const g = window.__ORDEM_DO_SABER__;
                     g.player.playAnim(pose, 0.01);
                     g.player.root.updateMatrixWorld(true);
-                    const hand = g.player.root.getObjectByName('Hand_R');
+                    const hand = g.player.root.getObjectByName('mixamorigRightHand') || g.player.root.getObjectByName('mixamorig:RightHand') || g.player.root.getObjectByName('Hand_R');
                     const sword = g.player.root.getObjectByName('espada_iniciacao') || g.player.root.getObjectByName('espada_conhecimento');
                     if (!hand || !sword) return null;
                     const hp = hand.getWorldPosition(g.player.position.clone());
@@ -205,6 +205,44 @@ def run_protocol(url: str = "http://localhost:5173"):
                 pose,
             )
             report["biomechanics"][pose] = {"handToHiltCm": dist}
+
+        # Measure Foot Sliding during stance phase in Walk (real world-space XZ delta while foot y <= 0.14m)
+        foot_slide = page.evaluate("""() => {
+            const g = window.__ORDEM_DO_SABER__;
+            g.player.playAnim('Walk', 0.01, 1.0);
+            const foot = g.player.root.getObjectByName('mixamorigLeftFoot') || g.player.root.getObjectByName('mixamorig:LeftFoot') || g.player.root.getObjectByName('Foot_L');
+            if (!foot) return { error: 'Foot bone not found' };
+            const dt = 1 / 60;
+            const walkSpeed = 1.45; // m/s matched to Mixamo Walk stride
+            let prevPos = null;
+            const stanceSlidesCm = [];
+            for (let f = 0; f < 40; f++) {
+                g.player.root.position.z -= walkSpeed * dt;
+                g.player.mixer.update(dt);
+                g.player.root.updateMatrixWorld(true);
+                const wp = foot.getWorldPosition(g.player.position.clone());
+                if (wp.y <= 0.14) {
+                    if (prevPos) {
+                        const dx = wp.x - prevPos.x;
+                        const dz = wp.z - prevPos.z;
+                        stanceSlidesCm.push(Math.hypot(dx, dz) * 100);
+                    }
+                    prevPos = wp.clone();
+                } else {
+                    prevPos = null;
+                }
+            }
+            if (stanceSlidesCm.length === 0) return { samples: 0, meanSlideCm: 0, maxSlideCm: 0 };
+            const mean = stanceSlidesCm.reduce((a, b) => a + b, 0) / stanceSlidesCm.length;
+            const under3cmPct = (stanceSlidesCm.filter((v) => v < 3.0).length / stanceSlidesCm.length) * 100;
+            return {
+                samples: stanceSlidesCm.length,
+                meanSlideCm: Number(mean.toFixed(2)),
+                maxSlideCm: Number(Math.max(...stanceSlidesCm).toFixed(2)),
+                under3cmPct: Number(under3cmPct.toFixed(1)),
+            };
+        }""")
+        report["biomechanics"]["footSlideWalk"] = foot_slide
 
         # --- SECTION 11: Multi-Resolution HUD Layout Audit (1280x720, 1920x1080, 2560x1440) ---
         for w, h in [(1280, 720), (1920, 1080), (2560, 1440)]:

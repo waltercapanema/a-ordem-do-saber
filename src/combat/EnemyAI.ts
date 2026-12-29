@@ -65,26 +65,54 @@ export class EnemyAI {
     this.mixer = new THREE.AnimationMixer(loaded.scene);
     for (const clip of loaded.animations) {
       const a = this.mixer.clipAction(clip);
-      if (['AttackLight', 'AttackHeavy', 'Hit', 'Defeat'].includes(clip.name)) {
+      const low = clip.name.toLowerCase();
+      let mapped = clip.name;
+      if (low.includes('idle')) mapped = 'Idle';
+      else if (low.includes('walk')) mapped = 'Walk';
+      else if (low.includes('run')) mapped = 'Run';
+      else if (low.includes('sad') || low.includes('defeat')) mapped = 'Defeat';
+      if (['AttackLight', 'AttackHeavy', 'Hit', 'Defeat'].includes(mapped)) {
         a.setLoop(THREE.LoopOnce, 1);
-        a.clampWhenFinished = clip.name === 'Defeat';
+        a.clampWhenFinished = mapped === 'Defeat';
       }
       this.actions.set(clip.name, a);
+      if (!this.actions.has(mapped)) this.actions.set(mapped, a);
     }
 
     let handR: THREE.Object3D | null = null;
+    let isMixamo = false;
     loaded.scene.traverse((o) => {
-      if (o.name === 'Hand_R') handR = o;
+      const clean = o.name.replace(/[:_\s]/g, '').toLowerCase();
+      if (clean === 'mixamorigrighthand' || clean === 'handr') {
+        handR = o;
+        if (clean.startsWith('mixamorig')) isMixamo = true;
+      }
     });
-    sword.scene.position.set(0, 0.06, 0.02);
-    sword.scene.rotation.set(Math.PI * 0.48, 0, 0);
     if (handR) {
+      if (isMixamo) {
+        sword.scene.scale.setScalar(100);
+        sword.scene.position.set(0, 1.1, 0.4);
+        sword.scene.rotation.set(Math.PI * 0.5, 0, Math.PI * 0.5);
+      } else {
+        sword.scene.position.set(0, 0.012, 0.005);
+        sword.scene.rotation.set(Math.PI * 0.48, 0, 0);
+      }
       (handR as THREE.Object3D).add(sword.scene);
     } else {
       this.root.add(sword.scene);
     }
 
+    // Grounded contact shadow beneath enemy
+    const shadow = new THREE.Mesh(
+      new THREE.CircleGeometry(0.62, 16),
+      new THREE.MeshBasicMaterial({ color: 0x080a0e, transparent: true, opacity: 0.36, depthWrite: false }),
+    );
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.y = 0.016;
+    this.root.add(shadow);
+
     this.playAnim('Idle', 0.01);
+    this.mixer.update(0.1);
     scene.add(this.root);
   }
 

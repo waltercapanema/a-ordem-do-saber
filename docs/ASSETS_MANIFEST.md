@@ -40,9 +40,14 @@ Todos os assets externos utilizados neste projeto possuem licença **CC0 1.0 Uni
 | `assets/weapons/espada_iniciacao.glb` | `tools/blender/build_architecture_and_weapons.py` | Original do Projeto | ~41 KB | Espada nível 1 acoplada ao osso `Hand_R` |
 | `assets/weapons/espada_conhecimento.glb` | `tools/blender/build_architecture_and_weapons.py` | Original do Projeto | ~76 KB | Espada evoluída nível 2 com guarda dourada e runas `#06B2B2` |
 | `assets/weapons/escudo_iniciacao.glb` | `tools/blender/build_architecture_and_weapons.py` | Original do Projeto | ~36 KB | Escudo heráldico com balança `#06B2B2` acoplado a `Hand_L` |
-| `assets/characters/guerreiro_ordem.glb` | `tools/blender/build_characters.py` | Original do Projeto | ~498 KB | Personagem jogável com esqueleto (19 ossos) e 13 animações |
-| `assets/characters/sentinela_inimigo.glb` | `tools/blender/build_characters.py` | Original do Projeto | ~460 KB | Inimigo articulado com esqueleto e animações de combate/patrulha |
-| `assets/characters/mestre_aldric.glb` | `tools/blender/build_characters.py` | Original do Projeto | ~199 KB | NPC Mestre Aldric articulado com animações `Idle` e `Talk` |
+| `assets/characters/base_xbot_mit.glb` | Three.js Official Examples / Mixamo (`Xbot.glb`) | MIT | ~2,86 MB | Base anatômica humanoide de 67 ossos e animações mocap (`Idle`/`Walk`/`Run`/`Agree`/`Sad`) |
+| `assets/characters/guerreiro_ordem.glb` | `tools/blender/upgrade_characters_v3.py` (sobre `base_xbot_mit.glb`) | MIT / Original | ~2,51 MB | Personagem jogável anatômico (67 ossos, 14 animações, armadura e capa) |
+| `assets/characters/sentinela_inimigo.glb` | `tools/blender/upgrade_characters_v3.py` (sobre `base_xbot_mit.glb`) | MIT / Original | ~2,50 MB | Inimigo articulado anatômico (67 ossos, 14 animações) |
+| `assets/characters/mestre_aldric.glb` | `tools/blender/upgrade_characters_v3.py` (sobre `base_xbot_mit.glb`) | MIT / Original | ~2,26 MB | NPC Mestre Aldric anatômico (67 ossos, animações `Idle`/`Talk`) |
+| `assets/buildings/hilltop_castle.glb` | `tools/blender/optimize_props.py` | Original do Projeto | ~13 KB | Castelo medieval distante na crista da montanha |
+| `assets/environments/optimized/medieval_tree_lod{0,1,2}.glb` | `tools/blender/optimize_props.py` | Original do Projeto | 268 / 148 / 61 KB | 3 níveis de LOD para árvores com UV1 |
+| `assets/environments/optimized/{barrel,crate,lantern,chest}_opt.glb` | `tools/blender/optimize_props.py` (decimados de Poly Haven CC0) | CC0 1.0 | 592 KB – 2,8 MB | Props otimizados em malha única para `InstancedMesh` |
+| `assets/textures/{cobblestone,stone_wall,wood_planks,roof_tiles,plaster}_{diff,nor,rough}.jpg` | Poly Haven (2K `2048×2048`) | CC0 1.0 | ~2–5 MB/mapa | Texturas PBR 2K para superfícies principais |
 
 ## 4. Referências Artísticas e Áudio
 | Recurso | Origem | Licença | Finalidade |

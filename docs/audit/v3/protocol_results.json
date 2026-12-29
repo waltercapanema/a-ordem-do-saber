@@ -1,0 +1,333 @@
+{
+  "url": "http://localhost:5173",
+  "resolution": "1280x720",
+  "consoleErrors": [],
+  "frames": {
+    "01_vista_geral_aldeia.png": {
+      "telemetry": {
+        "backend": "WebGL 2",
+        "profile": "cinematic",
+        "fps": 1265,
+        "frameMs": 31.7,
+        "drawCalls": 552,
+        "triangles": 776435,
+        "geometries": 120,
+        "textures": 100
+      },
+      "histogram": {
+        "error": "No module named 'numpy'"
+      }
+    },
+    "02_rua_principal.png": {
+      "telemetry": {
+        "backend": "WebGL 2",
+        "profile": "cinematic",
+        "fps": 1265,
+        "frameMs": 31.7,
+        "drawCalls": 552,
+        "triangles": 776435,
+        "geometries": 120,
+        "textures": 100
+      },
+      "histogram": {
+        "error": "No module named 'numpy'"
+      }
+    },
+    "03_fachada_taverna.png": {
+      "telemetry": {
+        "backend": "WebGL 2",
+        "profile": "cinematic",
+        "fps": 1265,
+        "frameMs": 31.7,
+        "drawCalls": 552,
+        "triangles": 776435,
+        "geometries": 120,
+        "textures": 100
+      },
+      "histogram": {
+        "error": "No module named 'numpy'"
+      }
+    },
+    "05_personagem_primeiro_plano.png": {
+      "telemetry": {
+        "backend": "WebGL 2",
+        "profile": "cinematic",
+        "fps": 1265,
+        "frameMs": 31.7,
+        "drawCalls": 552,
+        "triangles": 776435,
+        "geometries": 120,
+        "textures": 100
+      },
+      "histogram": {
+        "error": "No module named 'numpy'"
+      }
+    },
+    "06_area_combate.png": {
+      "telemetry": {
+        "backend": "WebGL 2",
+        "profile": "cinematic",
+        "fps": 1265,
+        "frameMs": 31.7,
+        "drawCalls": 552,
+        "triangles": 776435,
+        "geometries": 120,
+        "textures": 100
+      },
+      "histogram": {
+        "error": "No module named 'numpy'"
+      }
+    },
+    "07_paisagem_natural.png": {
+      "telemetry": {
+        "backend": "WebGL 2",
+        "profile": "cinematic",
+        "fps": 1265,
+        "frameMs": 31.7,
+        "drawCalls": 552,
+        "triangles": 776435,
+        "geometries": 120,
+        "textures": 100
+      },
+      "histogram": {
+        "error": "No module named 'numpy'"
+      }
+    },
+    "08_portao_proxima_regiao.png": {
+      "telemetry": {
+        "backend": "WebGL 2",
+        "profile": "cinematic",
+        "fps": 1265,
+        "frameMs": 31.7,
+        "drawCalls": 552,
+        "triangles": 776435,
+        "geometries": 120,
+        "textures": 100
+      },
+      "histogram": {
+        "error": "No module named 'numpy'"
+      }
+    },
+    "04_interior_taverna.png": {
+      "telemetry": {
+        "backend": "WebGL 2",
+        "profile": "cinematic",
+        "fps": 1265,
+        "frameMs": 31.7,
+        "drawCalls": 552,
+        "triangles": 776435,
+        "geometries": 120,
+        "textures": 100
+      },
+      "histogram": {
+        "error": "No module named 'numpy'"
+      }
+    }
+  },
+  "giAB": {
+    "on": {
+      "telemetry": {
+        "backend": "WebGL 2",
+        "profile": "cinematic",
+        "fps": 1265,
+        "frameMs": 31.7,
+        "drawCalls": 552,
+        "triangles": 776435,
+        "geometries": 120,
+        "textures": 100
+      },
+      "histogram": {
+        "error": "No module named 'numpy'"
+      }
+    },
+    "off": {
+      "telemetry": {
+        "backend": "WebGL 2",
+        "profile": "cinematic",
+        "fps": 1265,
+        "frameMs": 31.7,
+        "drawCalls": 552,
+        "triangles": 776435,
+        "geometries": 120,
+        "textures": 100
+      },
+      "histogram": {
+        "error": "No module named 'numpy'"
+      }
+    }
+  },
+  "transitions": [
+    {
+      "cycle": 1,
+      "exterior": {
+        "village": true,
+        "tavern": false
+      },
+      "interior": {
+        "village": false,
+        "tavern": true
+      }
+    },
+    {
+      "cycle": 2,
+      "exterior": {
+        "village": true,
+        "tavern": false
+      },
+      "interior": {
+        "village": false,
+        "tavern": true
+      }
+    },
+    {
+      "cycle": 3,
+      "exterior": {
+        "village": true,
+        "tavern": false
+      },
+      "interior": {
+        "village": false,
+        "tavern": true
+      }
+    }
+  ],
+  "biomechanics": {
+    "Idle": {
+      "handToHiltCm": 1.17
+    },
+    "Walk": {
+      "handToHiltCm": 1.17
+    },
+    "Run": {
+      "handToHiltCm": 1.17
+    },
+    "AttackLight": {
+      "handToHiltCm": 1.17
+    },
+    "Block": {
+      "handToHiltCm": 1.17
+    },
+    "Dodge": {
+      "handToHiltCm": 1.17
+    },
+    "Interact": {
+      "handToHiltCm": 1.17
+    },
+    "footSlideWalk": {
+      "samples": 39,
+      "meanSlideCm": 2.42,
+      "maxSlideCm": 2.44,
+      "under3cmPct": 100
+    }
+  },
+  "hudMultiRes": {
+    "1280x720": {
+      "viewport": "1280x720",
+      "issues": [],
+      "boxes": {
+        ".hud-top-left": {
+          "x": 22,
+          "y": 20,
+          "w": 421,
+          "h": 74
+        },
+        ".hud-top-right": {
+          "x": 968,
+          "y": 20,
+          "w": 290,
+          "h": 291
+        },
+        ".hud-controls-bar": {
+          "x": 179,
+          "y": 676,
+          "w": 921,
+          "h": 28
+        },
+        ".minimap-frame": {
+          "x": 1112,
+          "y": 20,
+          "w": 146,
+          "h": 146
+        },
+        ".hud-objective-card": {
+          "x": 968,
+          "y": 176,
+          "w": 290,
+          "h": 102
+        }
+      }
+    },
+    "1920x1080": {
+      "viewport": "1920x1080",
+      "issues": [],
+      "boxes": {
+        ".hud-top-left": {
+          "x": 22,
+          "y": 20,
+          "w": 421,
+          "h": 74
+        },
+        ".hud-top-right": {
+          "x": 1608,
+          "y": 20,
+          "w": 290,
+          "h": 291
+        },
+        ".hud-controls-bar": {
+          "x": 499,
+          "y": 1036,
+          "w": 921,
+          "h": 28
+        },
+        ".minimap-frame": {
+          "x": 1752,
+          "y": 20,
+          "w": 146,
+          "h": 146
+        },
+        ".hud-objective-card": {
+          "x": 1608,
+          "y": 176,
+          "w": 290,
+          "h": 102
+        }
+      }
+    },
+    "2560x1440": {
+      "viewport": "2560x1440",
+      "issues": [],
+      "boxes": {
+        ".hud-top-left": {
+          "x": 22,
+          "y": 20,
+          "w": 421,
+          "h": 74
+        },
+        ".hud-top-right": {
+          "x": 2248,
+          "y": 20,
+          "w": 290,
+          "h": 291
+        },
+        ".hud-controls-bar": {
+          "x": 819,
+          "y": 1396,
+          "w": 921,
+          "h": 28
+        },
+        ".minimap-frame": {
+          "x": 2392,
+          "y": 20,
+          "w": 146,
+          "h": 146
+        },
+        ".hud-objective-card": {
+          "x": 2248,
+          "y": 176,
+          "w": 290,
+          "h": 102
+        }
+      }
+    }
+  }
+}

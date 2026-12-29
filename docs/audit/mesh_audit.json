@@ -1,5 +1,27 @@
 [
   {
+    "file": "assets/buildings/hilltop_castle.glb",
+    "sizeKB": 13.5,
+    "meshObjects": 1,
+    "armatures": 0,
+    "animations": 0,
+    "triangles": 168,
+    "vertices": 336,
+    "dimensionsMeters": {
+      "x": 30.2,
+      "y": 18.2,
+      "z": 29.75
+    },
+    "materials": [
+      "MAT_CastleBanner",
+      "MAT_CastleStone"
+    ],
+    "hasUV1": true,
+    "hasUV2": false,
+    "degenerateFaces": 0,
+    "nonManifoldEdges": 336
+  },
+  {
     "file": "assets/buildings/medieval_house_a.glb",
     "sizeKB": 748.7,
     "meshObjects": 1,
@@ -105,85 +127,106 @@
     "nonManifoldEdges": 22856
   },
   {
-    "file": "assets/characters/guerreiro_ordem.glb",
-    "sizeKB": 347.8,
-    "meshObjects": 35,
+    "file": "assets/characters/base_xbot_mit.glb",
+    "sizeKB": 2861.4,
+    "meshObjects": 3,
     "armatures": 1,
-    "animations": 13,
-    "triangles": 4064,
-    "vertices": 2102,
+    "animations": 7,
+    "triangles": 49192,
+    "vertices": 28416,
     "dimensionsMeters": {
       "x": 1.9,
       "y": 2.0,
-      "z": 2.91
+      "z": 2.81
     },
     "materials": [
+      "Beta_Joints_MAT",
+      "asdf1:Beta_HighLimbsGeoSG2"
+    ],
+    "hasUV1": true,
+    "hasUV2": false,
+    "degenerateFaces": 0,
+    "nonManifoldEdges": 7366
+  },
+  {
+    "file": "assets/characters/guerreiro_ordem.glb",
+    "sizeKB": 2517.4,
+    "meshObjects": 16,
+    "armatures": 1,
+    "animations": 14,
+    "triangles": 51140,
+    "vertices": 29416,
+    "dimensionsMeters": {
+      "x": 1.9,
+      "y": 2.0,
+      "z": 2.81
+    },
+    "materials": [
+      "Beta_Joints_MAT",
+      "MAT_ArmorBronze",
+      "MAT_ArmorLeather",
       "MAT_ArmorSteel",
-      "MAT_ArmorTrim",
-      "MAT_CloakNavy",
-      "MAT_Gambeson",
-      "MAT_Hair",
-      "MAT_Leather",
-      "MAT_Skin",
+      "MAT_HairV3",
+      "MAT_HeroCloak",
+      "MAT_OrderGold",
       "MAT_SmartTeal"
     ],
     "hasUV1": true,
     "hasUV2": false,
     "degenerateFaces": 0,
-    "nonManifoldEdges": 0
+    "nonManifoldEdges": 7366
   },
   {
     "file": "assets/characters/mestre_aldric.glb",
-    "sizeKB": 123.3,
-    "meshObjects": 28,
+    "sizeKB": 2263.7,
+    "meshObjects": 7,
     "armatures": 1,
-    "animations": 2,
-    "triangles": 2444,
-    "vertices": 1278,
+    "animations": 7,
+    "triangles": 49724,
+    "vertices": 28690,
     "dimensionsMeters": {
       "x": 1.9,
       "y": 2.0,
-      "z": 2.91
+      "z": 2.81
     },
     "materials": [
-      "MAT_AldricApron",
-      "MAT_AldricBeard",
+      "Beta_Joints_MAT",
       "MAT_AldricTunic",
-      "MAT_AldricVest",
-      "MAT_Leather",
-      "MAT_Skin",
+      "MAT_ArmorLeather",
+      "MAT_HairV3",
       "MAT_SmartTeal"
     ],
     "hasUV1": true,
     "hasUV2": false,
     "degenerateFaces": 0,
-    "nonManifoldEdges": 0
+    "nonManifoldEdges": 7366
   },
   {
     "file": "assets/characters/sentinela_inimigo.glb",
-    "sizeKB": 330.6,
-    "meshObjects": 34,
+    "sizeKB": 2499.8,
+    "meshObjects": 13,
     "armatures": 1,
-    "animations": 13,
-    "triangles": 3596,
-    "vertices": 1866,
+    "animations": 14,
+    "triangles": 50668,
+    "vertices": 29174,
     "dimensionsMeters": {
       "x": 1.9,
       "y": 2.0,
-      "z": 2.95
+      "z": 2.85
     },
     "materials": [
+      "Beta_Joints_MAT",
+      "MAT_ArmorBronze",
+      "MAT_ArmorLeather",
+      "MAT_ArmorSteel",
+      "MAT_EnemyArmor",
       "MAT_EnemyCloak",
-      "MAT_EnemyCloth",
-      "MAT_EnemyCrimson",
-      "MAT_EnemySteel",
-      "MAT_Leather",
-      "MAT_VisorGlow"
+      "MAT_EnemyVisor"
     ],
     "hasUV1": true,
     "hasUV2": false,
     "degenerateFaces": 0,
-    "nonManifoldEdges": 0
+    "nonManifoldEdges": 7366
   },
   {
     "file": "assets/weapons/escudo_iniciacao.glb",
@@ -303,12 +346,12 @@
   },
   {
     "file": "assets/environments/mountain_range.glb",
-    "sizeKB": 10.3,
+    "sizeKB": 16.2,
     "meshObjects": 1,
     "armatures": 0,
     "animations": 0,
     "triangles": 432,
-    "vertices": 288,
+    "vertices": 400,
     "dimensionsMeters": {
       "x": 296.0,
       "y": 296.0,
@@ -317,19 +360,19 @@
     "materials": [
       "MAT_MountainRock"
     ],
-    "hasUV1": false,
+    "hasUV1": true,
     "hasUV2": false,
     "degenerateFaces": 0,
-    "nonManifoldEdges": 144
+    "nonManifoldEdges": 364
   },
   {
     "file": "assets/environments/wall_ivy.glb",
-    "sizeKB": 68.9,
+    "sizeKB": 127.8,
     "meshObjects": 1,
     "armatures": 0,
     "animations": 0,
     "triangles": 2400,
-    "vertices": 2260,
+    "vertices": 3569,
     "dimensionsMeters": {
       "x": 2.73,
       "y": 0.15,
@@ -339,9 +382,166 @@
       "MAT_IvyLeaf",
       "MAT_IvyStem"
     ],
-    "hasUV1": false,
+    "hasUV1": true,
     "hasUV2": false,
     "degenerateFaces": 0,
-    "nonManifoldEdges": 1898
+    "nonManifoldEdges": 3634
+  },
+  {
+    "file": "assets/environments/optimized/barrel_opt.glb",
+    "sizeKB": 592.9,
+    "meshObjects": 1,
+    "armatures": 0,
+    "animations": 0,
+    "triangles": 1298,
+    "vertices": 2047,
+    "dimensionsMeters": {
+      "x": 0.76,
+      "y": 0.76,
+      "z": 0.88
+    },
+    "materials": [
+      "wine_barrel_01"
+    ],
+    "hasUV1": true,
+    "hasUV2": false,
+    "degenerateFaces": 0,
+    "nonManifoldEdges": 2054
+  },
+  {
+    "file": "assets/environments/optimized/chest_opt.glb",
+    "sizeKB": 2822.1,
+    "meshObjects": 1,
+    "armatures": 0,
+    "animations": 0,
+    "triangles": 5166,
+    "vertices": 6038,
+    "dimensionsMeters": {
+      "x": 0.95,
+      "y": 0.52,
+      "z": 0.62
+    },
+    "materials": [
+      "treasure_chest"
+    ],
+    "hasUV1": true,
+    "hasUV2": false,
+    "degenerateFaces": 0,
+    "nonManifoldEdges": 5946
+  },
+  {
+    "file": "assets/environments/optimized/crate_opt.glb",
+    "sizeKB": 2090.3,
+    "meshObjects": 1,
+    "armatures": 0,
+    "animations": 0,
+    "triangles": 1446,
+    "vertices": 1498,
+    "dimensionsMeters": {
+      "x": 0.82,
+      "y": 0.41,
+      "z": 0.35
+    },
+    "materials": [
+      "wooden_crate_01"
+    ],
+    "hasUV1": true,
+    "hasUV2": false,
+    "degenerateFaces": 0,
+    "nonManifoldEdges": 1270
+  },
+  {
+    "file": "assets/environments/optimized/lantern_opt.glb",
+    "sizeKB": 1759.7,
+    "meshObjects": 1,
+    "armatures": 0,
+    "animations": 0,
+    "triangles": 2711,
+    "vertices": 2662,
+    "dimensionsMeters": {
+      "x": 0.12,
+      "y": 0.1,
+      "z": 0.29
+    },
+    "materials": [
+      "Lantern_01_brass",
+      "Lantern_01_glass"
+    ],
+    "hasUV1": true,
+    "hasUV2": false,
+    "degenerateFaces": 0,
+    "nonManifoldEdges": 2183
+  },
+  {
+    "file": "assets/environments/optimized/medieval_tree_lod0.glb",
+    "sizeKB": 268.4,
+    "meshObjects": 1,
+    "armatures": 0,
+    "animations": 0,
+    "triangles": 5028,
+    "vertices": 7518,
+    "dimensionsMeters": {
+      "x": 7.72,
+      "y": 7.45,
+      "z": 6.73
+    },
+    "materials": [
+      "MAT_Bark",
+      "MAT_LeafDark",
+      "MAT_LeafGold",
+      "MAT_LeafWarm"
+    ],
+    "hasUV1": true,
+    "hasUV2": false,
+    "degenerateFaces": 0,
+    "nonManifoldEdges": 7440
+  },
+  {
+    "file": "assets/environments/optimized/medieval_tree_lod1.glb",
+    "sizeKB": 148.4,
+    "meshObjects": 1,
+    "armatures": 0,
+    "animations": 0,
+    "triangles": 2244,
+    "vertices": 4202,
+    "dimensionsMeters": {
+      "x": 7.7,
+      "y": 7.5,
+      "z": 6.61
+    },
+    "materials": [
+      "MAT_Bark",
+      "MAT_LeafDark",
+      "MAT_LeafGold",
+      "MAT_LeafWarm"
+    ],
+    "hasUV1": true,
+    "hasUV2": false,
+    "degenerateFaces": 0,
+    "nonManifoldEdges": 4412
+  },
+  {
+    "file": "assets/environments/optimized/medieval_tree_lod2.glb",
+    "sizeKB": 61.7,
+    "meshObjects": 1,
+    "armatures": 0,
+    "animations": 0,
+    "triangles": 772,
+    "vertices": 1703,
+    "dimensionsMeters": {
+      "x": 7.7,
+      "y": 7.4,
+      "z": 6.53
+    },
+    "materials": [
+      "MAT_Bark",
+      "MAT_LeafDark",
+      "MAT_LeafGold",
+      "MAT_LeafWarm"
+    ],
+    "hasUV1": true,
+    "hasUV2": false,
+    "degenerateFaces": 0,
+    "nonManifoldEdges": 1772
   }
 ]

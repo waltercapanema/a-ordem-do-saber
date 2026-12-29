@@ -96,10 +96,10 @@ export class AtmosphereSystem {
       opacity: 0.55,
     });
 
+    // Positioned strictly in the open central street corridor above rooflines (no geometry clipping)
     const raySpecs = [
-      { pos: [-3.5, 9.5, 9.0], rotZ: -0.48, rotY: 0.25, w: 6.5, h: 22 },
-      { pos: [2.2, 10.5, -2.5], rotZ: -0.46, rotY: -0.15, w: 7.5, h: 24 },
-      { pos: [-1.8, 10.0, -14.0], rotZ: -0.45, rotY: 0.1, w: 6.8, h: 22 },
+      { pos: [0.0, 15.5, 6.0], rotZ: -0.34, rotY: 0.12, w: 4.8, h: 16.0 },
+      { pos: [-0.8, 16.0, -14.0], rotZ: -0.32, rotY: -0.08, w: 5.2, h: 16.5 },
     ];
 
     for (const s of raySpecs) {
