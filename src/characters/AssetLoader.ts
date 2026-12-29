@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader, GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { MaterialLibrary } from '@/rendering/MaterialLibrary';
 
@@ -15,6 +16,7 @@ export class AssetLoader {
 
   constructor(materialLib: MaterialLibrary) {
     this.materialLib = materialLib;
+    this.loader.setMeshoptDecoder(MeshoptDecoder);
   }
 
   public async load(url: string, applyPBR = true, lightmapAlias?: string): Promise<LoadedAsset> {

@@ -1,0 +1,141 @@
+{
+  "e2eLegalCycle": {
+    "answered": [
+      {
+        "ok": true,
+        "id": "DD-INI-001",
+        "gabarito": "A",
+        "correctCount": 1
+      },
+      {
+        "ok": true,
+        "id": "DD-INI-002",
+        "gabarito": "B",
+        "correctCount": 2
+      },
+      {
+        "ok": true,
+        "id": "DD-INI-003",
+        "gabarito": "A",
+        "correctCount": 3
+      }
+    ],
+    "finalState": {
+      "tavernChallengeCompleted": true,
+      "equippedSword": "espada_conhecimento",
+      "gateOpened": true,
+      "level": 2,
+      "xp": 10,
+      "savedInLocalStorage": true
+    },
+    "consoleErrors": []
+  },
+  "webgl2": {
+    "meta": {
+      "hasNavigatorGpu": true,
+      "isWebGPURenderer": false,
+      "isNativeWebGPU": false,
+      "backend": "WebGL 2",
+      "backendDetail": "WebGL 2 (Classic)"
+    },
+    "shots": [
+      {
+        "file": "01_hero_street_1080p.png",
+        "calls": 369,
+        "triangles": 4548738
+      },
+      {
+        "file": "02_warrior_back_1080p.png",
+        "calls": 339,
+        "triangles": 3928202
+      },
+      {
+        "file": "03_warrior_front_1080p.png",
+        "calls": 98,
+        "triangles": 1651754
+      },
+      {
+        "file": "04_tavern_aldric_puddle_1080p.png",
+        "calls": 211,
+        "triangles": 3170640
+      },
+      {
+        "file": "05_left_forge_trees_1080p.png",
+        "calls": 209,
+        "triangles": 2810246
+      },
+      {
+        "file": "06_gatehouse_citadel_1080p.png",
+        "calls": 130,
+        "triangles": 1588218
+      },
+      {
+        "file": "07_combat_action_1080p.png",
+        "calls": 139,
+        "triangles": 1569132
+      },
+      {
+        "file": "08_tavern_interior_1080p.png",
+        "calls": 649,
+        "triangles": 1200364
+      }
+    ],
+    "consoleErrors": []
+  },
+  "webgpu": {
+    "meta": {
+      "hasNavigatorGpu": true,
+      "isWebGPURenderer": true,
+      "isNativeWebGPU": false,
+      "backend": "WebGL 2",
+      "backendDetail": "WebGPURenderer (WebGL2 NodeBackend Fallback)"
+    },
+    "shots": [
+      {
+        "file": "webgpu_01_hero_street_1080p.png",
+        "calls": 24,
+        "triangles": 14048760
+      },
+      {
+        "file": "webgpu_04_tavern_aldric_puddle_1080p.png",
+        "calls": 27,
+        "triangles": 11458960
+      },
+      {
+        "file": "webgpu_06_gatehouse_citadel_1080p.png",
+        "calls": 30,
+        "triangles": 8965516
+      }
+    ],
+    "consoleErrors": []
+  },
+  "webgpuNativeProbe": {
+    "meta": {
+      "hasNavigatorGpu": true,
+      "isWebGPURenderer": true,
+      "isNativeWebGPU": true,
+      "backend": "WebGPU",
+      "backendDetail": "WebGPU (Native)"
+    },
+    "shots": [
+      {
+        "file": "webgpu_01_hero_street_1080p.png",
+        "calls": 24,
+        "triangles": 4114670
+      },
+      {
+        "file": "webgpu_04_tavern_aldric_puddle_1080p.png",
+        "calls": 24,
+        "triangles": 0
+      },
+      {
+        "file": "webgpu_06_gatehouse_citadel_1080p.png",
+        "calls": 24,
+        "triangles": 0
+      }
+    ],
+    "consoleErrors": [
+      "console.error: THREE.WebGPURenderer: WebGPU Device Lost:\n\nMessage: A valid external Instance reference no longer exists.\nReason: unknown"
+    ]
+  }
+}

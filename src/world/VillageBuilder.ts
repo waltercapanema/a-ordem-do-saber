@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
+import { Tree } from '@dgreenheck/ez-tree';
 import { AssetLoader } from '@/characters/AssetLoader';
 import { MaterialLibrary } from '@/rendering/MaterialLibrary';
 import { PhysicsWorld } from '@/physics/PhysicsWorld';
@@ -39,14 +40,9 @@ function buildInstancedFromGLB(
 }
 
 /**
- * v4.0 Artistic Hero Street Slice ("Vila da Iniciação")
- * Modeled directly on referencias/referencia_oficial_usuario.jpg:
- * - Sculpted Medieval Timber Tavern ("Taverna do Saber") on right foreground with Mestre Aldric welcoming at entrance
- * - Two distinct sculpted medieval buildings on left (Half-Timbered House + Medieval Blacksmith Forge)
- * - Fortified Round-Tower Castle Gatehouse ahead
- * - 3D-displaced wet cobblestone street + elongated reflective puddle along right curb
- * - Poly Haven photorealistic gnarled tree, mossy rocks, grass, ferns, barrels, wooden bucket, and medieval cart
- * - Detailed displaced alpine mountain ridge & hilltop castle vista in warm golden-hour sunset
+ * v6.0 Vertical Slice ("Vila da Iniciação")
+ * Combines the R&D Lab validated pipeline (WebGPURenderer + EZ-Tree + Poly Haven CC0 photogrammetry + DEM terrain)
+ * with the hero medieval architecture, realistic 1:7.5 Mestre Aldric, and cape-free dark-armored protagonist.
  */
 export class VillageBuilder {
   public group = new THREE.Group();
@@ -55,8 +51,10 @@ export class VillageBuilder {
   public lanternLights: { light: THREE.PointLight; baseIntensity: number; phase: number }[] = [];
 
   private heroReflector: Reflector | null = null;
+  private webgpuPuddleSurface: THREE.Mesh | null = null;
   private wetPuddleMat: THREE.MeshStandardMaterial | null = null;
   private swayTrees: { obj: THREE.Object3D; baseRotZ: number; phase: number }[] = [];
+  private ezTrees: Tree[] = [];
   private gateIsOpen = false;
   private gatePortalGlow: THREE.Mesh | null = null;
   private exteriorAldricMixer: THREE.AnimationMixer | null = null;
@@ -68,7 +66,7 @@ export class VillageBuilder {
 
   constructor(physics: PhysicsWorld) {
     this.physics = physics;
-    this.group.name = 'VilaDaIniciacao_HeroSlice';
+    this.group.name = 'VilaDaIniciacao_VerticalSlice_v60';
     this.foliageGroup.name = 'VilaFoliageGroup';
     this.group.add(this.foliageGroup);
   }
@@ -76,6 +74,9 @@ export class VillageBuilder {
   public setPlanarReflectionEnabled(enabled: boolean): void {
     if (this.heroReflector) {
       this.heroReflector.visible = enabled;
+    }
+    if (this.webgpuPuddleSurface) {
+      this.webgpuPuddleSurface.visible = enabled;
     }
   }
 
@@ -107,6 +108,7 @@ export class VillageBuilder {
     materials: MaterialLibrary,
     atmosphere: AtmosphereSystem,
     gateInitiallyOpen: boolean,
+    isWebGPURenderer = false,
   ): Promise<void> {
     this.gateIsOpen = gateInitiallyOpen;
 
@@ -120,7 +122,7 @@ export class VillageBuilder {
     outerGround.receiveShadow = true;
     this.group.add(outerGround);
 
-    // Load all real CC0 & sculpted v4.2 hero GLBs in parallel
+    // Load all real CC0 & sculpted hero GLBs in parallel
     const [
       cobbleStreet,
       alpineVista,
@@ -131,7 +133,7 @@ export class VillageBuilder {
       gatehouse,
       cart,
       heroTree,
-      heroPine,
+      rockFacePh,
       tavernIvy,
       stoneWall,
       gateBanner,
@@ -158,7 +160,7 @@ export class VillageBuilder {
       assetLoader.load('/assets/hero_v4/gatehouse_ready.glb', false),
       assetLoader.load('/assets/hero_v4/cart_ready.glb', false),
       assetLoader.load('/assets/hero_v4/hero_tree_ph.glb', false),
-      assetLoader.load('/assets/v5/09_pinheiro_naturalista_v5.glb', false),
+      assetLoader.load('/assets/v5_source/rock_face_01/rock_face_01_1k.gltf', false),
       assetLoader.load('/assets/hero_v4/tavern_ivy_v41.glb', false),
       assetLoader.load('/assets/hero_v4/stone_wall_section.glb', false),
       assetLoader.load('/assets/hero_v4/gatehouse_banner_v42.glb', false),
@@ -193,46 +195,81 @@ export class VillageBuilder {
     cobbleStreet.scene.position.set(0, 0, -2);
     this.group.add(cobbleStreet.scene);
 
-    // 2. Physically Coherent Rainwater Puddle (Dry -> Damp Stone Halo -> Luminous Rippled Water)
+    // 2. Physically Coherent Rainwater Puddle (Dry Cobble -> Outer Damp Halo -> Inner Saturated Stone -> Water Surface)
     const puddleAlpha = materials.createPuddleAlphaMap();
-    const dampRingMat = new THREE.MeshStandardMaterial({
-      color: 0x3b332c,
-      roughness: 0.28,
-      metalness: 0.06,
+    const dampOuterMat = new THREE.MeshStandardMaterial({
+      color: 0x3b322b,
+      roughness: 0.38,
+      metalness: 0.05,
       alphaMap: puddleAlpha,
       transparent: true,
-      opacity: 0.48,
+      opacity: 0.44,
       depthWrite: false,
     });
-    const dampRing = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 12.8), dampRingMat);
-    dampRing.rotation.x = -Math.PI / 2;
-    dampRing.position.set(2.05, 0.052, 6.2);
-    this.group.add(dampRing);
+    const dampOuter = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 14.4), dampOuterMat);
+    dampOuter.rotation.x = -Math.PI / 2;
+    dampOuter.position.set(2.05, 0.048, 6.2);
+    this.group.add(dampOuter);
+
+    const dampInnerMat = new THREE.MeshStandardMaterial({
+      color: 0x26201b,
+      roughness: 0.16,
+      metalness: 0.09,
+      alphaMap: puddleAlpha,
+      transparent: true,
+      opacity: 0.68,
+      depthWrite: false,
+    });
+    const dampInner = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 12.6), dampInnerMat);
+    dampInner.rotation.x = -Math.PI / 2;
+    dampInner.position.set(2.05, 0.053, 6.2);
+    this.group.add(dampInner);
 
     const heroPuddleGeo = this.createOrganicPuddleShape();
-    this.heroReflector = new Reflector(heroPuddleGeo, {
-      clipBias: 0.003,
-      textureWidth: 512,
-      textureHeight: 512,
-      color: 0xa29d96,
-    });
-    this.heroReflector.rotation.x = -Math.PI / 2;
-    this.heroReflector.position.set(2.05, 0.058, 6.2);
-    this.group.add(this.heroReflector);
-
     const rippleNor = this.createWaterRippleNormalMap();
+
+    if (!isWebGPURenderer) {
+      this.heroReflector = new Reflector(heroPuddleGeo, {
+        clipBias: 0.003,
+        textureWidth: 512,
+        textureHeight: 512,
+        color: 0x7e878e,
+      });
+      this.heroReflector.rotation.x = -Math.PI / 2;
+      this.heroReflector.position.set(2.05, 0.058, 6.2);
+      this.heroReflector.scale.set(0.92, 0.94, 1);
+      this.group.add(this.heroReflector);
+    } else {
+      // WebGPU-native glossy HDRI Fresnel water surface (Reflector.js uses legacy GLSL ShaderMaterial)
+      const webgpuWaterMat = new THREE.MeshStandardMaterial({
+        color: 0x5c6e7e,
+        roughness: 0.05,
+        metalness: 0.32,
+        envMapIntensity: 1.85,
+        normalMap: rippleNor,
+        normalScale: new THREE.Vector2(0.28, 0.28),
+        transparent: true,
+        opacity: 0.84,
+      });
+      this.webgpuPuddleSurface = new THREE.Mesh(heroPuddleGeo, webgpuWaterMat);
+      this.webgpuPuddleSurface.rotation.x = -Math.PI / 2;
+      this.webgpuPuddleSurface.position.set(2.05, 0.058, 6.2);
+      this.webgpuPuddleSurface.scale.set(0.92, 0.94, 1);
+      this.group.add(this.webgpuPuddleSurface);
+    }
+
     this.wetPuddleMat = new THREE.MeshStandardMaterial({
-      color: 0x8ea0b2,
-      roughness: 0.14,
-      metalness: 0.12,
+      color: 0x7d8e9e,
+      roughness: 0.12,
+      metalness: 0.14,
       normalMap: rippleNor,
       normalScale: new THREE.Vector2(0.32, 0.32),
       alphaMap: puddleAlpha,
       transparent: true,
-      opacity: 0.28,
+      opacity: isWebGPURenderer ? 0.18 : 0.34,
       depthWrite: false,
     });
-    const puddleOverlay = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 11.0), this.wetPuddleMat);
+    const puddleOverlay = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 11.4), this.wetPuddleMat);
     puddleOverlay.rotation.x = -Math.PI / 2;
     puddleOverlay.position.set(2.05, 0.062, 6.2);
     this.group.add(puddleOverlay);
@@ -249,10 +286,10 @@ export class VillageBuilder {
     });
     this.group.add(alpineVista.scene);
 
-    // v5.0 Multi-Tower Citadel Castle wrapped in 360-deg Poly Haven rock_face_01 cliffs seated on y=16.5m DEM saddle!
-    castle.scene.position.set(11.0, 16.5, -58.0);
+    // v6.0 Multi-Tower Citadel Castle seated solidly into DEM mountain ridge (zero sky gap underneath!)
+    castle.scene.position.set(11.0, 12.8, -58.0);
     castle.scene.rotation.y = -0.26;
-    castle.scene.scale.setScalar(0.76);
+    castle.scene.scale.set(0.84, 0.80, 0.84);
     this.group.add(castle.scene);
 
     // Hanging Wrought-Iron Ordem do Saber Tavern Bracket Sign with crisp Golden Scales emblem
@@ -302,23 +339,75 @@ export class VillageBuilder {
     );
     if (wallInst) this.group.add(wallInst);
 
-    // v5.0 Instanced Multi-Branch Naturalistic Alpine Conifers + Poly Haven Deciduous Trees + Shrubs!
-    const coniferPlacements: [number, number, number, number][] = [
-      [-14.5, -19.5, 1.15, 0.2], [14.5, -19.5, 1.15, 1.4],
-      [-20.5, -26.5, 1.32, 2.1], [20.5, -26.5, 1.32, 0.8],
-      [-11.5, -31.0, 1.38, 3.0], [13.5, -31.0, 1.38, 1.1],
-      [-17.5, 4.5, 1.15, 2.4],   [15.8, 8.8, 1.18, 0.6],
-      [-15.5, 17.5, 1.15, 0.9],  [16.5, 16.0, 1.20, 2.7],
-      [-9.0, 24.5, 1.25, 1.8],   [9.0, 24.5, 1.25, 0.5],
-      [0.0, 26.5, 1.30, 2.9],
+    // v6.0 Naturalistic @dgreenheck/ez-tree Conifers & Deciduous Trees (optimized leaf density for 60 FPS target)
+    const ezTreeSpecs: { preset: string; pos: [number, number, number]; scale: number; rotY: number; seed: number }[] = [
+      { preset: 'Pine Medium', pos: [-14.5, 0, -19.5], scale: 0.42, rotY: 0.2, seed: 101 },
+      { preset: 'Pine Medium', pos: [14.5, 0, -19.5],  scale: 0.44, rotY: 1.4, seed: 102 },
+      { preset: 'Pine Medium', pos: [-20.5, 0, -26.5], scale: 0.48, rotY: 2.1, seed: 103 },
+      { preset: 'Pine Medium', pos: [20.5, 0, -26.5],  scale: 0.46, rotY: 0.8, seed: 104 },
+      { preset: 'Pine Medium', pos: [-11.5, 0, -31.0], scale: 0.48, rotY: 3.0, seed: 105 },
+      { preset: 'Oak Medium',  pos: [-16.8, 0, 4.5],   scale: 0.36, rotY: 2.4, seed: 201 },
+      { preset: 'Oak Medium',  pos: [15.8, 0, 8.8],    scale: 0.37, rotY: 0.6, seed: 202 },
+      { preset: 'Pine Medium', pos: [-9.0, 0, 24.5],   scale: 0.40, rotY: 1.8, seed: 107 },
+      { preset: 'Pine Medium', pos: [9.0, 0, 24.5],    scale: 0.40, rotY: 0.5, seed: 108 },
     ];
-    for (const [px, pz, ps, pry] of coniferPlacements) {
-      const p = heroPine.scene.clone(true);
-      p.position.set(px, 0, pz);
-      p.rotation.y = pry;
-      p.scale.setScalar(ps);
-      this.foliageGroup.add(p);
+    for (const spec of ezTreeSpecs) {
+      const tree = new Tree();
+      tree.loadPreset(spec.preset as Parameters<Tree['loadPreset']>[0]);
+      tree.options.seed = spec.seed;
+      if (tree.options.leaves && typeof tree.options.leaves.count === 'number') {
+        tree.options.leaves.count = Math.max(8, Math.round(tree.options.leaves.count * 0.65));
+      }
+      tree.generate();
+      tree.position.set(spec.pos[0], spec.pos[1], spec.pos[2]);
+      tree.rotation.y = spec.rotY;
+      tree.scale.setScalar(spec.scale);
+      tree.traverse((o) => {
+        if (o instanceof THREE.Mesh) {
+          o.castShadow = true;
+          o.receiveShadow = true;
+        }
+      });
+      this.ezTrees.push(tree);
+      this.foliageGroup.add(tree);
     }
+
+    // Poly Haven CC0 Photogrammetry Boulders (rock_face_01) grounding street borders & mountain foothills
+    const rockFaceInst = buildInstancedFromGLB(
+      rockFacePh.scene,
+      [
+        { pos: [-12.8, -0.35, -14.5], rotY: 0.4, scale: 0.72 },
+        { pos: [12.5, -0.35, -14.8],  rotY: 2.1, scale: 0.68 },
+        { pos: [-15.2, -0.4, 9.8],    rotY: 1.1, scale: 0.62 },
+        { pos: [14.2, -0.4, 10.2],    rotY: 2.8, scale: 0.58 },
+        { pos: [-11.5, -0.3, 18.5],   rotY: 0.9, scale: 0.66 },
+        { pos: [11.8, -0.3, 18.0],    rotY: 1.9, scale: 0.64 },
+      ],
+      true,
+    );
+    if (rockFaceInst) this.group.add(rockFaceInst);
+
+    // Poly Haven CC0 Natural Grass Tufts along curbs & meadow borders (zero rectangular strips!)
+    const phGrassTransforms: { pos: [number, number, number]; rotY: number; scale: number }[] = [];
+    let gSeed = 1337;
+    const gRand = () => {
+      gSeed = (gSeed * 16807) % 2147483647;
+      return (gSeed - 1) / 2147483646;
+    };
+    while (phGrassTransforms.length < 95) {
+      const gx = (gRand() - 0.5) * 34;
+      const gz = (gRand() - 0.5) * 44;
+      if (Math.abs(gx) < 4.9 && gz > -21 && gz < 17) continue;
+      if (gx > 5.3 && gx < 12.2 && gz > 0.2 && gz < 8.4) continue;
+      if (gx < -5.8 && gx > -13.5 && gz > -12.0 && gz < 10.5) continue;
+      phGrassTransforms.push({
+        pos: [gx, -0.02, gz],
+        rotY: gRand() * Math.PI * 2,
+        scale: 1.15 + gRand() * 0.95,
+      });
+    }
+    const phGrassExtra = buildInstancedFromGLB(phGrass.scene, phGrassTransforms, false);
+    if (phGrassExtra) this.foliageGroup.add(phGrassExtra);
 
     // Instanced Poly Haven CC0 Shrubs & Wild Bushes filling bare brown dirt edges!
     const shrubCoords: [number, number, number, number][] = [
@@ -368,12 +457,12 @@ export class VillageBuilder {
     hRightClose.rotation.y = -Math.PI * 0.68;
     this.group.add(hRightClose);
 
-    // Realistic Sculpted 1:7.5 Human NPC Mestre Aldric (weathered medieval tones + grounded contact shadow)
+    // v6.0 Realistic 1:7.5 Adult Human NPC Mestre Aldric (preserving distinct face, linen tunic & leather apron PBR)
     const aldricObj = aldricExt.scene;
     aldricObj.traverse((o) => {
-      if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial) {
-        o.material.color.setHex(0xbcb0a0);
-        o.material.roughness = 0.86;
+      if (o instanceof THREE.Mesh) {
+        o.castShadow = true;
+        o.receiveShadow = true;
       }
     });
     aldricObj.position.set(4.5, 0.02, 4.6);
@@ -742,6 +831,9 @@ export class VillageBuilder {
     }
     for (const t of this.swayTrees) {
       t.obj.rotation.z = t.baseRotZ + Math.sin(elapsed * 1.05 + t.phase) * 0.012;
+    }
+    for (const t of this.ezTrees) {
+      t.update(elapsed);
     }
     if (this.gatePortalGlow && this.gatePortalGlow.visible) {
       this.gatePortalGlow.rotation.z = elapsed * 0.5;

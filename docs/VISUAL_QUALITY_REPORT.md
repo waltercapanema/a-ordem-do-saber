@@ -41,3 +41,21 @@
 - **Vitrine Isolada dos 12 Assets:** `docs/audit/v5_isolated/sheets/` (Blender Cycles + Three.js WebGL 2).
 - **Capturas da Cena Piloto (1920 × 1080):** `docs/audit/v50_1080p/` (8 enquadramentos + HUD + 4 testes A/B).
 - **Principais oportunidades para uma eventual v5.1:** substituir tufos *low-poly* dos pinheiros por folhagem realista de alta resolução, substituir Mestre Aldric por humano realista de estúdio externo (CC0/pago ou geração 3D em GPU dedicada), abrir a porta da taverna com luz interna e adicionar reação defensiva + VFX ao combate (`07`).
+
+
+---
+
+## Rodada v6.0 — Vertical Slice (Protocolo v5.0 — Auditoria Independente)
+
+- **Data:** 2026-12-29
+- **Tag Git:** `v6.0-vertical-slice`
+- **Pontuação Independente:** **`65,0 / 100`** (`+1,5` vs `v5.0` `63,5/100`)
+- **Veredito:** **`REPROVADO PARA EXPANSÃO / APROVAÇÃO HUMANA PENDENTE`**
+- **Ciclo Jurídico E2E:** **APROVADO** (`3/3` questões de Direito Digital → `espada_conhecimento` → `gateOpened: true` → salvo em `localStorage`, `0` erros de console).
+- **Backends Testados (`1920 × 1080`):**
+  - `WebGL 2 (Classic)`: `369` draw calls, `4.548.738` triângulos, `0` erros de console (`docs/audit/v60_1080p/01_hero_street_1080p.png`).
+  - `WebGPURenderer (WebGL2 NodeBackend Fallback)`: `24` draw calls (`-93,5%`), `14.048.760` triângulos, `0` erros de console (`docs/audit/v60_1080p/webgpu_01_hero_street_1080p.png`).
+  - `WebGPU Nativo (Dawn/Vulkan na VM sem GPU)`: **`NÃO VALIDADO EM HARDWARE GPU NESTA VM`** (`WebGPU Device Lost` no 1º quadro).
+- **Desempenho RTX 3060 6 GB (`1920 × 1080`, 60 FPS):** **`NÃO TESTADO NESTA VM`** (script pronto via `npm run benchmark`).
+- **Principais Avanços Comprovados:** Pinheiros e carvalhos realistas `@dgreenheck/ez-tree`, remoção total dos cones geométricos solares, Mestre Aldric proporcional `1:7,5` no exterior e interior da Taverna, `MeshoptDecoder` ativo.
+- **Defeitos Críticos Remanescentes para `v6.0.1`:** Base da Cidadela com fresta sobre o céu (`01`, `04`), duas rochas brancas *low-poly* em `03`, reflexo planar TSL ausente na poça em `WebGPURenderer` e contagem elevada de triângulos (`4,55M` / `14,0M`).

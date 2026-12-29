@@ -86,29 +86,9 @@ export class AtmosphereSystem {
   }
 
   private buildGodRays(): void {
-    const rayTex = this.createGodRayTexture();
-    const mat = new THREE.MeshBasicMaterial({
-      map: rayTex,
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
-      opacity: 0.55,
-    });
-
-    // Positioned strictly in the open central street corridor above rooflines (no geometry clipping)
-    const raySpecs = [
-      { pos: [0.0, 15.5, 6.0], rotZ: -0.34, rotY: 0.12, w: 4.8, h: 16.0 },
-      { pos: [-0.8, 16.0, -14.0], rotZ: -0.32, rotY: -0.08, w: 5.2, h: 16.5 },
-    ];
-
-    for (const s of raySpecs) {
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(s.w, s.h), mat);
-      mesh.position.set(s.pos[0], s.pos[1], s.pos[2]);
-      mesh.rotation.set(0.12, s.rotY, s.rotZ);
-      this.exteriorGroup.add(mesh);
-      this.godRays.push(mesh);
-    }
+    // v6.0 Mandatory Fix #1: Geometric sunbeam cones/planes eliminated completely
+    // to prevent artificial hard edges across medieval rooflines.
+    this.godRays = [];
   }
 
   private buildChimneySmoke(): void {

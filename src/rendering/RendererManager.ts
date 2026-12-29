@@ -15,7 +15,9 @@ export interface RenderTelemetry {
 }
 
 export class RendererManager {
-  public renderer!: THREE.WebGLRenderer;
+  // Supports both classic WebGLRenderer and Three.js WebGPURenderer (three/webgpu)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  public renderer!: any;
   public scene: THREE.Scene;
   public camera: THREE.PerspectiveCamera;
   public sunLight!: THREE.DirectionalLight;
@@ -23,6 +25,9 @@ export class RendererManager {
   public rimFillLight!: THREE.DirectionalLight;
   public lightProbe!: THREE.LightProbe;
   public backend: 'WebGPU' | 'WebGL 2' = 'WebGL 2';
+  public backendDetail = 'WebGL 2 (Classic)';
+  public isWebGPURenderer = false;
+  public isNativeWebGPU = false;
   public webGPUAvailable = false;
   public profile: GraphicsProfile = 'cinematic';
   public colorGradingEnabled = true;
@@ -44,7 +49,7 @@ export class RendererManager {
     this.canvas = canvas;
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x52627a);
-    this.scene.fog = new THREE.FogExp2(0x9aa8bd, 0.0044);
+    this.scene.fog = new THREE.FogExp2(0x9cb0cc, 0.0046);
 
     this.camera = new THREE.PerspectiveCamera(
       50,
@@ -56,38 +61,74 @@ export class RendererManager {
 
   public async init(): Promise<void> {
     this.webGPUAvailable = typeof navigator !== 'undefined' && 'gpu' in navigator;
+    const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    const requested = params?.get('renderer')?.toLowerCase();
+    // Use WebGPURenderer when explicitly requested (?renderer=webgpu) OR when native WebGPU is available and not forced to webgl2
+    const wantWebGPU = requested === 'webgpu' || (requested !== 'webgl2' && this.webGPUAvailable);
 
-    try {
-      this.renderer = new THREE.WebGLRenderer({
-        canvas: this.canvas,
-        antialias: true,
-        powerPreference: 'high-performance',
-        failIfMajorPerformanceCaveat: false,
-      });
-    } catch {
-      this.renderer = new THREE.WebGLRenderer({
-        canvas: this.canvas,
-        antialias: false,
-        powerPreference: 'default',
-        failIfMajorPerformanceCaveat: false,
-      });
+    if (wantWebGPU) {
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const ThreeWebGPU: any = await import('three/webgpu');
+        const gpuRenderer = new ThreeWebGPU.WebGPURenderer({
+          canvas: this.canvas,
+          antialias: true,
+        });
+        gpuRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        gpuRenderer.setSize(window.innerWidth, window.innerHeight);
+        gpuRenderer.shadowMap.enabled = true;
+        gpuRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+        gpuRenderer.toneMappingExposure = 1.04;
+        gpuRenderer.outputColorSpace = THREE.SRGBColorSpace;
+        await gpuRenderer.init();
+        this.renderer = gpuRenderer;
+        this.isWebGPURenderer = true;
+        this.isNativeWebGPU = Boolean(gpuRenderer.backend && gpuRenderer.backend.isWebGPUBackend);
+        this.backend = this.isNativeWebGPU ? 'WebGPU' : 'WebGL 2';
+        this.backendDetail = this.isNativeWebGPU
+          ? 'WebGPU (Native)'
+          : 'WebGPURenderer (WebGL2 NodeBackend Fallback)';
+      } catch (err) {
+        console.warn('[RendererManager] WebGPURenderer unavailable, falling back to WebGL 2:', err);
+        this.isWebGPURenderer = false;
+      }
     }
 
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 0.98;
-    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    if (!this.isWebGPURenderer) {
+      try {
+        this.renderer = new THREE.WebGLRenderer({
+          canvas: this.canvas,
+          antialias: true,
+          powerPreference: 'high-performance',
+          failIfMajorPerformanceCaveat: false,
+          preserveDrawingBuffer: true,
+        });
+      } catch {
+        this.renderer = new THREE.WebGLRenderer({
+          canvas: this.canvas,
+          antialias: false,
+          powerPreference: 'default',
+          failIfMajorPerformanceCaveat: false,
+          preserveDrawingBuffer: true,
+        });
+      }
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      this.renderer.setSize(window.innerWidth, window.innerHeight);
+      this.renderer.shadowMap.enabled = true;
+      this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      this.renderer.toneMappingExposure = 1.04;
+      this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+      this.backend = 'WebGL 2';
+      this.backendDetail = 'WebGL 2 (Classic)';
+    }
 
-    // v4.2 Cinematic Late-Afternoon Golden-Hour Lighting:
-    // Warm sun from upper-left/south-west illuminates Tavern facade, cobblestones, Citadel & snowy peaks!
-    this.hemiLight = new THREE.HemisphereLight(0x9bb8e0, 0x3b3229, 0.62);
+    // v6.0 Rebalanced Late-Afternoon Golden-Hour Lighting (warm sun + cool sky bounce + LightProbe)
+    this.hemiLight = new THREE.HemisphereLight(0x9ec0ec, 0x3b3026, 0.68);
     this.scene.add(this.hemiLight);
 
-    this.sunLight = new THREE.DirectionalLight(0xffa954, 3.5);
-    this.sunLight.position.set(-40, 19.0, 22);
+    this.sunLight = new THREE.DirectionalLight(0xffb566, 3.6);
+    this.sunLight.position.set(-40, 19.5, 22);
     this.sunLight.castShadow = true;
     this.sunLight.shadow.mapSize.set(2048, 2048);
     this.sunLight.shadow.camera.near = 2;
@@ -102,20 +143,17 @@ export class RendererManager {
     this.scene.add(this.sunLight);
     this.scene.add(this.sunLight.target);
 
-    // Cool sky bounce from opposite right side for rich warm-sun / cool-shadow contrast
-    this.rimFillLight = new THREE.DirectionalLight(0x7ca1d6, 0.58);
+    this.rimFillLight = new THREE.DirectionalLight(0x7ea5db, 0.62);
     this.rimFillLight.position.set(30, 14, -18);
     this.scene.add(this.rimFillLight);
 
-    // 4. Afterlight Spherical Harmonics LightProbe for coherent character lighting
     const sh = new THREE.SphericalHarmonics3();
-    sh.coefficients[0].set(0.42, 0.37, 0.34); // Balanced DC ambient
-    sh.coefficients[1].set(0.06, 0.11, 0.19); // Cool blue twilight zenith
-    sh.coefficients[2].set(0.24, 0.13, 0.05); // Warm golden sunset horizon
-    this.lightProbe = new THREE.LightProbe(sh, 0.68);
+    sh.coefficients[0].set(0.44, 0.39, 0.36);
+    sh.coefficients[1].set(0.06, 0.12, 0.20);
+    sh.coefficients[2].set(0.25, 0.14, 0.06);
+    this.lightProbe = new THREE.LightProbe(sh, 0.72);
     this.scene.add(this.lightProbe);
 
-    // 5. Load CC0 Golden-Hour Sunset HDRI (belfast_sunset_puresky) for realistic warm/cool PBR IBL
     await this.loadHDRI('/assets/textures/belfast_sunset_puresky_1k.hdr');
 
     this.setColorGradingEnabled(true);
@@ -123,6 +161,24 @@ export class RendererManager {
   }
 
   private async loadHDRI(url: string): Promise<void> {
+    if (this.isWebGPURenderer) {
+      return new Promise((resolve) => {
+        new RGBELoader().load(
+          url,
+          (hdrTex) => {
+            hdrTex.mapping = THREE.EquirectangularReflectionMapping;
+            this.scene.environment = hdrTex;
+            this.scene.background = hdrTex;
+            this.scene.backgroundBlurriness = 0.02;
+            this.scene.backgroundIntensity = 0.94;
+            this.scene.environmentIntensity = 0.66;
+            resolve();
+          },
+          undefined,
+          () => resolve(),
+        );
+      });
+    }
     return new Promise((resolve) => {
       const pmrem = new THREE.PMREMGenerator(this.renderer);
       pmrem.compileEquirectangularShader();
@@ -133,8 +189,8 @@ export class RendererManager {
           this.scene.environment = envRT.texture;
           this.scene.background = envRT.texture;
           this.scene.backgroundBlurriness = 0.02;
-          this.scene.backgroundIntensity = 0.92;
-          this.scene.environmentIntensity = 0.62;
+          this.scene.backgroundIntensity = 0.94;
+          this.scene.environmentIntensity = 0.66;
           hdrTex.dispose();
           pmrem.dispose();
           resolve();
@@ -172,6 +228,15 @@ export class RendererManager {
       : 'none';
   }
 
+  public getMaxAnisotropy(): number {
+    if (this.isWebGPURenderer) {
+      return typeof this.renderer.getMaxAnisotropy === 'function'
+        ? this.renderer.getMaxAnisotropy()
+        : 8;
+    }
+    return this.renderer.capabilities?.getMaxAnisotropy?.() ?? 8;
+  }
+
   public setInteriorAtmosphere(isInterior: boolean): void {
     if (isInterior) {
       this.scene.fog = new THREE.FogExp2(0x160e0a, 0.032);
@@ -182,13 +247,13 @@ export class RendererManager {
       this.scene.environmentIntensity = 0.22;
       this.renderer.toneMappingExposure = 1.04;
     } else {
-      this.scene.fog = new THREE.FogExp2(0x7c5d4c, 0.0115);
-      this.sunLight.intensity = 3.15;
-      this.hemiLight.intensity = 0.42;
-      this.rimFillLight.intensity = 0.58;
-      this.lightProbe.intensity = 0.65;
-      this.scene.environmentIntensity = 0.62;
-      this.renderer.toneMappingExposure = 0.96;
+      this.scene.fog = new THREE.FogExp2(0x9cb0cc, 0.0046);
+      this.sunLight.intensity = 3.6;
+      this.hemiLight.intensity = 0.68;
+      this.rimFillLight.intensity = 0.62;
+      this.lightProbe.intensity = 0.72;
+      this.scene.environmentIntensity = 0.66;
+      this.renderer.toneMappingExposure = 1.04;
     }
   }
 
@@ -212,10 +277,10 @@ export class RendererManager {
       profile: this.profile,
       fps: Math.round(avgFps),
       frameMs: Number(frameMs.toFixed(1)),
-      drawCalls: info.render.calls,
-      triangles: info.render.triangles,
-      geometries: info.memory.geometries,
-      textures: info.memory.textures,
+      drawCalls: info?.render?.calls ?? 0,
+      triangles: info?.render?.triangles ?? 0,
+      geometries: info?.memory?.geometries ?? 0,
+      textures: info?.memory?.textures ?? 0,
     };
   }
 

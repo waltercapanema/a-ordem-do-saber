@@ -98,7 +98,7 @@ export class GameEngine {
     await this.rendererManager.init();
 
     this.ui.setLoadingProgress(30, 'Carregando texturas PBR e Lightmaps Afterlight...');
-    await this.materials.init(this.rendererManager.renderer.capabilities.getMaxAnisotropy());
+    await this.materials.init(this.rendererManager.getMaxAnisotropy());
 
     this.ui.setLoadingProgress(45, 'Iniciando motor de física Rapier...');
     await this.physics.init();
@@ -111,6 +111,7 @@ export class GameEngine {
         this.materials,
         this.atmosphere,
         this.progression.state.gateOpened,
+        this.rendererManager.isWebGPURenderer,
       ),
       this.tavern.build(this.rendererManager.scene, this.assetLoader, this.materials, this.atmosphere),
       this.questionBank.loadFromUrl('/data/questions/direito-digital-iniciacao.json'),
@@ -555,6 +556,7 @@ export class GameEngine {
 
   private loop = (): void => {
     requestAnimationFrame(this.loop);
+    if ((window as unknown as Record<string, unknown>).__CAPTURE_PAUSE__) return;
     const dt = Math.min(this.clock.getDelta(), 0.05);
     this.elapsed += dt;
 
