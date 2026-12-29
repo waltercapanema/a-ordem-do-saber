@@ -359,6 +359,10 @@ def build_character(filename, role):
             32: {"Chest": (4, 0, 0), "UpperArm_R": (32, -12, -8), "LowerArm_R": (48, 0, 0), "Head": (4, -6, 0)},
         })
 
+    # Orient armature so character front faces -Y in Blender (= +Z forward in Three.js!)
+    # This ensures third-person camera behind player sees the warrior's armored back & cloak.
+    arm_obj.rotation_euler = (0.0, 0.0, math.pi)
+
     out_path = os.path.join(OUT_CHARS, filename)
     bpy.ops.export_scene.gltf(
         filepath=out_path,

@@ -1,0 +1,43 @@
+{
+  "phase": "before",
+  "resolution": "1280x720",
+  "consoleErrors": [],
+  "metrics": {
+    "initial": {
+      "backend": "WebGL 2",
+      "fps": 1680,
+      "frameMs": 73.9,
+      "drawCalls": 846,
+      "triangles": 1725954,
+      "geometries": 187,
+      "textures": 138
+    },
+    "village": {
+      "backend": "WebGL 2",
+      "fps": 1265,
+      "frameMs": 62.8,
+      "drawCalls": 848,
+      "triangles": 1722934,
+      "geometries": 187,
+      "textures": 138
+    },
+    "gate": {
+      "backend": "WebGL 2",
+      "fps": 731,
+      "frameMs": 14.4,
+      "drawCalls": 390,
+      "triangles": 388616,
+      "geometries": 187,
+      "textures": 138
+    },
+    "tavern": {
+      "backend": "WebGL 2",
+      "fps": 642,
+      "frameMs": 30.8,
+      "drawCalls": 1,
+      "triangles": 12,
+      "geometries": 187,
+      "textures": 138
+    }
+  }
+}

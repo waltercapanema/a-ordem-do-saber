@@ -1,8 +1,11 @@
 import * as THREE from 'three';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 
+export type GraphicsProfile = 'performance' | 'balanced' | 'cinematic';
+
 export interface RenderTelemetry {
   backend: 'WebGPU' | 'WebGL 2';
+  profile: GraphicsProfile;
   fps: number;
   frameMs: number;
   drawCalls: number;
@@ -17,13 +20,18 @@ export class RendererManager {
   public camera: THREE.PerspectiveCamera;
   public sunLight!: THREE.DirectionalLight;
   public hemiLight!: THREE.HemisphereLight;
+  public rimFillLight!: THREE.DirectionalLight;
+  public lightProbe!: THREE.LightProbe;
   public backend: 'WebGPU' | 'WebGL 2' = 'WebGL 2';
   public webGPUAvailable = false;
+  public profile: GraphicsProfile = 'cinematic';
+  public colorGradingEnabled = true;
 
   private canvas: HTMLCanvasElement;
   private fpsSamples: number[] = [];
   private lastTelemetry: RenderTelemetry = {
     backend: 'WebGL 2',
+    profile: 'cinematic',
     fps: 60,
     frameMs: 16.6,
     drawCalls: 0,
@@ -35,11 +43,11 @@ export class RendererManager {
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x2a2330);
-    this.scene.fog = new THREE.FogExp2(0x8e6b56, 0.0105);
+    this.scene.background = new THREE.Color(0x28212e);
+    this.scene.fog = new THREE.FogExp2(0x7c5d4c, 0.0115);
 
     this.camera = new THREE.PerspectiveCamera(
-      52,
+      50,
       window.innerWidth / window.innerHeight,
       0.15,
       260,
@@ -70,37 +78,48 @@ export class RendererManager {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.04;
+    this.renderer.toneMappingExposure = 0.96;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-    // Golden Hour Hemisphere + Warm Low Directional Sun contrasting with Cool Shadow Fill
-    this.hemiLight = new THREE.HemisphereLight(0xffcf96, 0x3b4d6b, 0.65);
+    // Golden-hour Afterlight Hybrid Lighting:
+    // 1. Hemisphere sky-ground ambient kept restrained so shadows stay rich & cool
+    this.hemiLight = new THREE.HemisphereLight(0xffc78e, 0x2c3c57, 0.42);
     this.scene.add(this.hemiLight);
 
-    this.sunLight = new THREE.DirectionalLight(0xffb46b, 2.65);
-    this.sunLight.position.set(34, 24, -28);
+    // 2. Low-angle warm sunset directional key light casting long cinematic shadows
+    this.sunLight = new THREE.DirectionalLight(0xffa452, 3.15);
+    this.sunLight.position.set(38, 17, -26);
     this.sunLight.castShadow = true;
     this.sunLight.shadow.mapSize.set(2048, 2048);
     this.sunLight.shadow.camera.near = 2;
     this.sunLight.shadow.camera.far = 115;
-    const d = 42;
+    const d = 40;
     this.sunLight.shadow.camera.left = -d;
     this.sunLight.shadow.camera.right = d;
     this.sunLight.shadow.camera.top = d;
     this.sunLight.shadow.camera.bottom = -d;
-    this.sunLight.shadow.bias = -0.00045;
+    this.sunLight.shadow.bias = -0.0004;
     this.sunLight.shadow.normalBias = 0.025;
     this.scene.add(this.sunLight);
     this.scene.add(this.sunLight.target);
 
-    // Subtle cool twilight bounce light from opposite side for cinematic contrast
-    const rimFill = new THREE.DirectionalLight(0x6e90c4, 0.45);
-    rimFill.position.set(-28, 14, 25);
-    this.scene.add(rimFill);
+    // 3. Cool twilight rim/bounce light from opposite side for cinematic depth
+    this.rimFillLight = new THREE.DirectionalLight(0x557ab8, 0.58);
+    this.rimFillLight.position.set(-30, 12, 26);
+    this.scene.add(this.rimFillLight);
 
-    // Load CC0 Sunset HDRI for realistic IBL reflections on armor, wet cobblestones, and water
+    // 4. Afterlight Spherical Harmonics LightProbe for dynamic actors (warm bounce + cool sky)
+    const sh = new THREE.SphericalHarmonics3();
+    sh.coefficients[0].set(0.38, 0.31, 0.27); // DC ambient
+    sh.coefficients[1].set(0.05, 0.08, 0.14); // cool twilight zenith
+    sh.coefficients[2].set(0.18, 0.10, 0.04); // warm sunset horizon
+    this.lightProbe = new THREE.LightProbe(sh, 0.65);
+    this.scene.add(this.lightProbe);
+
+    // 5. Load CC0 Sunset HDRI for realistic PBR reflections
     await this.loadHDRI('/assets/textures/hdri_sunset.hdr');
 
+    this.setColorGradingEnabled(true);
     window.addEventListener('resize', () => this.onResize());
   }
 
@@ -114,9 +133,9 @@ export class RendererManager {
           const envRT = pmrem.fromEquirectangular(hdrTex);
           this.scene.environment = envRT.texture;
           this.scene.background = envRT.texture;
-          this.scene.backgroundBlurriness = 0.08;
-          this.scene.backgroundIntensity = 0.78;
-          this.scene.environmentIntensity = 0.72;
+          this.scene.backgroundBlurriness = 0.06;
+          this.scene.backgroundIntensity = 0.72;
+          this.scene.environmentIntensity = 0.62;
           hdrTex.dispose();
           pmrem.dispose();
           resolve();
@@ -130,25 +149,53 @@ export class RendererManager {
     });
   }
 
+  public setProfile(profile: GraphicsProfile): void {
+    this.profile = profile;
+    if (profile === 'performance') {
+      this.renderer.setPixelRatio(1);
+      this.sunLight.shadow.mapSize.set(1024, 1024);
+    } else if (profile === 'balanced') {
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      this.sunLight.shadow.mapSize.set(1024, 1024);
+    } else {
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      this.sunLight.shadow.mapSize.set(2048, 2048);
+    }
+    this.sunLight.shadow.map?.dispose();
+    this.sunLight.shadow.map = null;
+  }
+
+  public setColorGradingEnabled(enabled: boolean): void {
+    this.colorGradingEnabled = enabled;
+    // Subtle cinematic golden-hour contrast & warmth grade on canvas (zero extra GPU pass!)
+    this.canvas.style.filter = enabled
+      ? 'contrast(1.07) saturate(1.06) brightness(1.01)'
+      : 'none';
+  }
+
   public setInteriorAtmosphere(isInterior: boolean): void {
     if (isInterior) {
-      this.scene.fog = new THREE.FogExp2(0x1b120d, 0.026);
-      this.sunLight.intensity = 0.25;
-      this.hemiLight.intensity = 0.34;
-      this.scene.environmentIntensity = 0.28;
-      this.renderer.toneMappingExposure = 1.05;
-    } else {
-      this.scene.fog = new THREE.FogExp2(0x8e6b56, 0.0105);
-      this.sunLight.intensity = 2.65;
-      this.hemiLight.intensity = 0.65;
-      this.scene.environmentIntensity = 0.72;
+      this.scene.fog = new THREE.FogExp2(0x160e0a, 0.032);
+      this.sunLight.intensity = 0.15;
+      this.hemiLight.intensity = 0.26;
+      this.rimFillLight.intensity = 0.12;
+      this.lightProbe.intensity = 0.25;
+      this.scene.environmentIntensity = 0.22;
       this.renderer.toneMappingExposure = 1.04;
+    } else {
+      this.scene.fog = new THREE.FogExp2(0x7c5d4c, 0.0115);
+      this.sunLight.intensity = 3.15;
+      this.hemiLight.intensity = 0.42;
+      this.rimFillLight.intensity = 0.58;
+      this.lightProbe.intensity = 0.65;
+      this.scene.environmentIntensity = 0.62;
+      this.renderer.toneMappingExposure = 0.96;
     }
   }
 
   public updateSunTarget(playerPos: THREE.Vector3): void {
     this.sunLight.target.position.copy(playerPos);
-    this.sunLight.position.set(playerPos.x + 34, playerPos.y + 24, playerPos.z - 28);
+    this.sunLight.position.set(playerPos.x + 38, playerPos.y + 17, playerPos.z - 26);
   }
 
   public render(dt: number): void {
@@ -163,6 +210,7 @@ export class RendererManager {
     const info = this.renderer.info;
     this.lastTelemetry = {
       backend: this.backend,
+      profile: this.profile,
       fps: Math.round(avgFps),
       frameMs: Number(frameMs.toFixed(1)),
       drawCalls: info.render.calls,

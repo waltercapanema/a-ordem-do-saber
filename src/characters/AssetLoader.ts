@@ -17,7 +17,7 @@ export class AssetLoader {
     this.materialLib = materialLib;
   }
 
-  public async load(url: string, applyPBR = true): Promise<LoadedAsset> {
+  public async load(url: string, applyPBR = true, lightmapAlias?: string): Promise<LoadedAsset> {
     let gltf = this.cache.get(url);
     if (!gltf) {
       gltf = await this.loader.loadAsync(url);
@@ -26,7 +26,7 @@ export class AssetLoader {
 
     const cloned = SkeletonUtils.clone(gltf.scene);
     if (applyPBR) {
-      this.materialLib.applyPBRToModel(cloned);
+      this.materialLib.applyPBRToModel(cloned, lightmapAlias);
     } else {
       cloned.traverse((obj) => {
         if (obj instanceof THREE.Mesh) {

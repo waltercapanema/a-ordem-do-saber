@@ -4,6 +4,7 @@ import { InputManager } from './InputManager';
 import { SaveManager } from './SaveManager';
 import { RendererManager } from '@/rendering/RendererManager';
 import { MaterialLibrary } from '@/rendering/MaterialLibrary';
+import { AtmosphereSystem } from '@/rendering/AtmosphereSystem';
 import { PhysicsWorld } from '@/physics/PhysicsWorld';
 import { AssetLoader } from '@/characters/AssetLoader';
 import { PlayerController } from '@/characters/PlayerController';
@@ -15,7 +16,7 @@ import { CombatSystem } from '@/combat/CombatSystem';
 import { QuestionBank, LegalQuestion } from '@/education/QuestionBank';
 import { ProgressionSystem } from '@/progression/ProgressionSystem';
 import { AudioManager } from '@/audio/AudioManager';
-import { UIManager } from '@/ui/UIManager';
+import { UIManager, VisualOptions } from '@/ui/UIManager';
 
 export class GameEngine {
   public events = new EventBus();
@@ -24,6 +25,7 @@ export class GameEngine {
   public input: InputManager;
   public rendererManager: RendererManager;
   public materials = new MaterialLibrary();
+  public atmosphere!: AtmosphereSystem;
   public physics = new PhysicsWorld();
   public assetLoader: AssetLoader;
   public player: PlayerController;
@@ -34,6 +36,13 @@ export class GameEngine {
   public questionBank = new QuestionBank();
   public audio = new AudioManager();
   public ui: UIManager;
+  public visualOptions: VisualOptions = {
+    profile: 'cinematic',
+    afterlightGI: true,
+    planarReflections: true,
+    atmosphere: true,
+    colorGrading: true,
+  };
 
   public mode: GameMode = 'EXPLORATION';
   private clock = new THREE.Clock();
@@ -59,6 +68,7 @@ export class GameEngine {
     );
 
     this.rendererManager = new RendererManager(canvas);
+    this.atmosphere = new AtmosphereSystem(this.rendererManager.scene);
     this.assetLoader = new AssetLoader(this.materials);
     this.player = new PlayerController(this.assetLoader, this.physics, this.events);
     this.cameraCtrl = new ThirdPersonCamera(this.rendererManager.camera, this.physics);
@@ -75,6 +85,7 @@ export class GameEngine {
       onEquipItem: (itemId) => void this.handleEquipItem(itemId),
       onUnlockSkill: (skillId) => this.handleUnlockSkill(skillId),
       onUpdateSettings: (s) => this.handleUpdateSettings(s),
+      onUpdateVisuals: (v) => this.setVisualOptions(v),
       onResetSave: () => this.handleResetSave(),
       onRespawn: () => this.handleRespawn(),
     });
@@ -86,7 +97,7 @@ export class GameEngine {
     this.ui.setLoadingProgress(15, 'Inicializando renderizador PBR e HDRI...');
     await this.rendererManager.init();
 
-    this.ui.setLoadingProgress(30, 'Carregando texturas PBR (Poly Haven CC0)...');
+    this.ui.setLoadingProgress(30, 'Carregando texturas PBR e Lightmaps Afterlight...');
     await this.materials.init(this.rendererManager.renderer.capabilities.getMaxAnisotropy());
 
     this.ui.setLoadingProgress(45, 'Iniciando motor de física Rapier...');
@@ -98,9 +109,10 @@ export class GameEngine {
         this.rendererManager.scene,
         this.assetLoader,
         this.materials,
+        this.atmosphere,
         this.progression.state.gateOpened,
       ),
-      this.tavern.build(this.rendererManager.scene, this.assetLoader, this.materials),
+      this.tavern.build(this.rendererManager.scene, this.assetLoader, this.materials, this.atmosphere),
       this.questionBank.loadFromUrl('/data/questions/direito-digital-iniciacao.json'),
     ]);
 
@@ -241,6 +253,29 @@ export class GameEngine {
     this.events.emit('mode:changed', { mode: next, previous: prev });
   }
 
+  public setVisualOptions(patch: Partial<VisualOptions>): void {
+    this.visualOptions = { ...this.visualOptions, ...patch };
+    const v = this.visualOptions;
+    if (patch.profile) {
+      this.rendererManager.setProfile(patch.profile);
+      if (patch.profile === 'performance') {
+        v.planarReflections = false;
+        v.atmosphere = false;
+      } else if (patch.profile === 'balanced') {
+        v.planarReflections = true;
+        v.atmosphere = true;
+      } else {
+        v.planarReflections = true;
+        v.atmosphere = true;
+      }
+    }
+    this.materials.setAfterlightEnabled(v.afterlightGI);
+    this.village.setPlanarReflectionEnabled(v.planarReflections);
+    const isInterior = this.mode === 'TAVERN_INTERIOR' || this.mode === 'QUIZ';
+    this.atmosphere.setEnabled(v.atmosphere, isInterior);
+    this.rendererManager.setColorGradingEnabled(v.colorGrading);
+  }
+
   public enterTavern(): void {
     this.savedExteriorPos.copy(this.player.position);
     this.savedExteriorYaw = this.player.facingYaw;
@@ -249,12 +284,13 @@ export class GameEngine {
     this.village.group.visible = false;
     this.tavern.setVisible(true);
     this.rendererManager.setInteriorAtmosphere(true);
+    this.atmosphere.setInteriorMode(true);
     this.player.teleport(this.tavern.playerEntryPos, Math.PI);
     this.player.playAnim('Idle', 0.1);
     this.tavern.setAldricTalking(true);
 
     this.setMode('TAVERN_INTERIOR');
-    this.cameraCtrl.setPreset('DIALOGUE', this.tavern.dialogueCamPos, this.tavern.dialogueLookPos);
+    this.cameraCtrl.setPreset('DIALOGUE', this.tavern.dialogueCamPos, this.tavern.dialogueLookPos, true);
     this.ui.updateInteractionPrompt(null);
     this.ui.showTavernDialog(this.progression);
   }
@@ -265,6 +301,7 @@ export class GameEngine {
     this.tavern.setVisible(false);
     this.village.group.visible = true;
     this.rendererManager.setInteriorAtmosphere(false);
+    this.atmosphere.setInteriorMode(false);
     this.player.teleport(this.savedExteriorPos, this.savedExteriorYaw);
     this.setMode('EXPLORATION');
     if (this.rewardCameraTimer > 0) {
@@ -401,7 +438,7 @@ export class GameEngine {
     if (this.input.wasPressed('Escape')) {
       if (this.mode === 'EXPLORATION') {
         this.setMode('PAUSE');
-        this.ui.showPauseModal(this.progression);
+        this.ui.showPauseModal(this.progression, this.visualOptions);
       } else if (this.mode === 'PAUSE' || this.mode === 'INVENTORY' || this.mode === 'MAP') {
         this.setMode('EXPLORATION');
       } else if (this.mode === 'TAVERN_INTERIOR' || this.mode === 'QUIZ') {
@@ -485,6 +522,7 @@ export class GameEngine {
 
     this.village.update(dt, this.elapsed);
     this.tavern.update(dt, this.elapsed);
+    this.atmosphere.update(dt, this.elapsed);
     this.updateInteractions();
 
     const lockedPos = this.combat.lockedEnemy ? this.combat.lockedEnemy.position : null;

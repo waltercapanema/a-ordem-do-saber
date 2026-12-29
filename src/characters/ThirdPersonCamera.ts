@@ -25,10 +25,21 @@ export class ThirdPersonCamera {
     this.physics = physics;
   }
 
-  public setPreset(preset: CameraPreset, camPos?: THREE.Vector3, lookPos?: THREE.Vector3): void {
+  public setPreset(
+    preset: CameraPreset,
+    camPos?: THREE.Vector3,
+    lookPos?: THREE.Vector3,
+    snap = true,
+  ): void {
     this.preset = preset;
     if (camPos) this.dialogueCamPos.copy(camPos);
     if (lookPos) this.dialogueTargetPos.copy(lookPos);
+    if (preset === 'DIALOGUE' && snap && camPos && lookPos) {
+      this.currentPos.copy(camPos);
+      this.currentLookAt.copy(lookPos);
+      this.camera.position.copy(camPos);
+      this.camera.lookAt(lookPos);
+    }
     if (preset === 'REWARD') this.rewardOrbitAngle = 0;
   }
 

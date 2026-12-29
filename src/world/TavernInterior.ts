@@ -28,6 +28,7 @@ export class TavernInterior {
     scene: THREE.Scene,
     assetLoader: AssetLoader,
     materials: MaterialLibrary,
+    atmosphere?: { addLanternHalo: (pos: THREE.Vector3, interior?: boolean, scale?: number) => void },
   ): Promise<void> {
     const stoneMat = materials.getPBRMaterial('stone_wall', 3, 2, { roughness: 0.92, color: 0xb8a998 });
     const floorMat = materials.getPBRMaterial('cobblestone', 4, 4, { roughness: 0.78, color: 0x9c8e7d });
@@ -208,6 +209,13 @@ export class TavernInterior {
       l.position.set(x, y, z);
       this.group.add(l);
       this.candleLights.push({ light: l, base: intensity, phase: i * 1.9 });
+      if (atmosphere && i < 3) {
+        atmosphere.addLanternHalo(
+          new THREE.Vector3(this.origin.x + x, y, this.origin.z + z),
+          true,
+          i === 0 ? 1.6 : 0.95,
+        );
+      }
     });
 
     scene.add(this.group);

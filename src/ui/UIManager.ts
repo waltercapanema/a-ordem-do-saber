@@ -5,7 +5,15 @@ import {
   WORLD_REGIONS,
 } from '@/progression/ProgressionSystem';
 import { AnswerResult, LegalQuestion } from '@/education/QuestionBank';
-import { RenderTelemetry } from '@/rendering/RendererManager';
+import { GraphicsProfile, RenderTelemetry } from '@/rendering/RendererManager';
+
+export interface VisualOptions {
+  profile: GraphicsProfile;
+  afterlightGI: boolean;
+  planarReflections: boolean;
+  atmosphere: boolean;
+  colorGrading: boolean;
+}
 
 export interface MinimapState {
   playerX: number;
@@ -34,6 +42,7 @@ export interface UIActions {
     sfxVolume: number;
     ambientVolume: number;
   }) => void;
+  onUpdateVisuals: (v: Partial<VisualOptions>) => void;
   onResetSave: () => void;
   onRespawn: () => void;
 }
@@ -554,17 +563,43 @@ export class UIManager {
     document.getElementById('btn-close-map')?.addEventListener('click', () => this.actions.onCloseModal());
   }
 
-  public showPauseModal(prog: ProgressionSystem): void {
+  public showPauseModal(prog: ProgressionSystem, visuals?: VisualOptions): void {
     const s = prog.state.settings;
+    const v: VisualOptions = visuals ?? {
+      profile: 'cinematic',
+      afterlightGI: true,
+      planarReflections: true,
+      atmosphere: true,
+      colorGrading: true,
+    };
     this.modalRoot.classList.add('active');
     this.modalRoot.innerHTML = `
       <div class="modal-card">
         <div class="modal-header">
           <div>
-            <div class="modal-kicker">A Ordem do Saber — Vertical Slice</div>
-            <h2 class="modal-title">Pausa e Configurações</h2>
+            <div class="modal-kicker">A Ordem do Saber — Motor Afterlight</div>
+            <h2 class="modal-title">Pausa, Gráficos e Configurações</h2>
           </div>
           <span class="badge">Progresso salvo automaticamente</span>
+        </div>
+
+        <div class="setting-row">
+          <span>Perfil Gráfico</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn ${v.profile === 'performance' ? 'btn-primary' : ''}" data-profile="performance">Desempenho</button>
+            <button class="btn ${v.profile === 'balanced' ? 'btn-primary' : ''}" data-profile="balanced">Equilibrado</button>
+            <button class="btn ${v.profile === 'cinematic' ? 'btn-primary' : ''}" data-profile="cinematic">Cinematográfico</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <span>Testes A/B (Efeitos Visuais)</span>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:0.82rem;">
+            <label><input type="checkbox" id="ab-afterlight" ${v.afterlightGI ? 'checked' : ''} /> Afterlight GI</label>
+            <label><input type="checkbox" id="ab-reflect" ${v.planarReflections ? 'checked' : ''} /> Reflexos Planares</label>
+            <label><input type="checkbox" id="ab-atmo" ${v.atmosphere ? 'checked' : ''} /> Atmosfera/God Rays</label>
+            <label><input type="checkbox" id="ab-grade" ${v.colorGrading ? 'checked' : ''} /> Color Grading</label>
+          </div>
         </div>
 
         <div class="setting-row">
@@ -590,6 +625,26 @@ export class UIManager {
         </div>
       </div>
     `;
+
+    this.modalRoot.querySelectorAll<HTMLButtonElement>('[data-profile]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const profile = b.dataset.profile as GraphicsProfile;
+        this.actions.onUpdateVisuals({ profile });
+        this.showPauseModal(prog, { ...v, profile });
+      });
+    });
+
+    const syncAB = () => {
+      this.actions.onUpdateVisuals({
+        afterlightGI: (document.getElementById('ab-afterlight') as HTMLInputElement).checked,
+        planarReflections: (document.getElementById('ab-reflect') as HTMLInputElement).checked,
+        atmosphere: (document.getElementById('ab-atmo') as HTMLInputElement).checked,
+        colorGrading: (document.getElementById('ab-grade') as HTMLInputElement).checked,
+      });
+    };
+    ['ab-afterlight', 'ab-reflect', 'ab-atmo', 'ab-grade'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('change', syncAB);
+    });
 
     const apply = () => {
       this.actions.onUpdateSettings({

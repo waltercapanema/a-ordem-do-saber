@@ -9,8 +9,11 @@ export interface PBRSet {
 export class MaterialLibrary {
   private loader = new THREE.TextureLoader();
   private sets = new Map<string, PBRSet>();
+  private lightmaps = new Map<string, THREE.Texture>();
   private upgradedCache = new Map<string, THREE.MeshStandardMaterial>();
+  private afterlightMaterials: THREE.MeshStandardMaterial[] = [];
   private maxAnisotropy = 8;
+  private afterlightEnabled = true;
 
   public async init(maxAnisotropy: number): Promise<void> {
     this.maxAnisotropy = Math.min(maxAnisotropy, 8);
@@ -25,8 +28,10 @@ export class MaterialLibrary {
       'metal',
     ];
 
-    await Promise.all(
-      aliases.map(async (alias) => {
+    const lmAliases = ['medieval_house_a', 'medieval_house_b', 'taverna_codice', 'portao_privacidade'];
+
+    await Promise.all([
+      ...aliases.map(async (alias) => {
         const [map, normalMap, roughnessMap] = await Promise.all([
           this.loadTex(`/assets/textures/${alias}_diff.jpg`, true),
           this.loadTex(`/assets/textures/${alias}_nor.jpg`, false),
@@ -34,24 +39,31 @@ export class MaterialLibrary {
         ]);
         this.sets.set(alias, { map, normalMap, roughnessMap });
       }),
-    );
+      ...lmAliases.map(async (lm) => {
+        const tex = await this.loadTex(`/assets/textures/lightmaps/${lm}_lm.png`, false, false);
+        tex.flipY = false; // glTF UV2 convention
+        tex.channel = 1;
+        this.lightmaps.set(lm, tex);
+      }),
+    ]);
   }
 
-  private loadTex(url: string, isSRGB: boolean): Promise<THREE.Texture> {
+  private loadTex(url: string, isSRGB: boolean, repeat = true): Promise<THREE.Texture> {
     return new Promise((resolve) => {
       this.loader.load(
         url,
         (tex) => {
-          tex.wrapS = THREE.RepeatWrapping;
-          tex.wrapT = THREE.RepeatWrapping;
+          if (repeat) {
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+          }
           tex.anisotropy = this.maxAnisotropy;
           if (isSRGB) tex.colorSpace = THREE.SRGBColorSpace;
           resolve(tex);
         },
         undefined,
         () => {
-          // Graceful fallback texture if any single map fails
-          const fallback = new THREE.DataTexture(new Uint8Array([160, 150, 140, 255]), 1, 1);
+          const fallback = new THREE.DataTexture(new Uint8Array([220, 220, 220, 255]), 1, 1);
           fallback.needsUpdate = true;
           resolve(fallback);
         },
@@ -104,9 +116,45 @@ export class MaterialLibrary {
   }
 
   /**
-   * Upgrades Blender exported placeholder materials on GLB meshes with real Poly Haven PBR maps.
+   * Generates a procedural organic feathered alpha mask for realistic wet cobblestone puddles.
    */
-  public applyPBRToModel(root: THREE.Object3D): void {
+  public createPuddleAlphaMap(): THREE.CanvasTexture {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext('2d')!;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, 256, 256);
+
+    // Layered organic radial blobs to break any oval symmetry
+    const blobs = [
+      [128, 128, 92],
+      [96, 118, 62],
+      [164, 136, 58],
+      [122, 92, 54],
+      [142, 162, 48],
+    ];
+    for (const [x, y, r] of blobs) {
+      const g = ctx.createRadialGradient(x, y, r * 0.25, x, y, r);
+      g.addColorStop(0, 'rgba(255,255,255,0.95)');
+      g.addColorStop(0.65, 'rgba(220,220,220,0.65)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    return tex;
+  }
+
+  /**
+   * Upgrades Blender exported placeholder materials on GLB meshes with real Poly Haven PBR maps
+   * and optional Afterlight Cycles baked AO/Lightmap on UV2 (TEXCOORD_1).
+   */
+  public applyPBRToModel(root: THREE.Object3D, lightmapAlias?: string): void {
+    const lmTex = lightmapAlias ? this.lightmaps.get(lightmapAlias) : undefined;
+
     root.traverse((obj) => {
       if (!(obj instanceof THREE.Mesh)) return;
       obj.castShadow = true;
@@ -115,27 +163,60 @@ export class MaterialLibrary {
       const upgradeOne = (m: THREE.Material): THREE.Material => {
         if (!(m instanceof THREE.MeshStandardMaterial)) return m;
         const name = m.name || '';
+        let upgraded: THREE.MeshStandardMaterial | null = null;
+
         if (name.startsWith('MAT_StoneWall')) {
-          return this.getPBRMaterial('stone_wall', 1.4, 1.4, { roughness: 0.92, normalScale: 1.25 });
-        }
-        if (name.startsWith('MAT_Plaster')) {
-          return this.getPBRMaterial('plaster', 1.2, 1.2, { roughness: 0.9, color: 0xe6d7be, normalScale: 0.8 });
-        }
-        if (name.startsWith('MAT_AgedWood')) {
-          return this.getPBRMaterial('wood_planks', 1.5, 1.5, { roughness: 0.82, color: 0x7b563a, normalScale: 1.0 });
-        }
-        if (name.startsWith('MAT_RoofTiles')) {
-          return this.getPBRMaterial('roof_tiles', 1.6, 1.6, { roughness: 0.84, color: 0xb67258, normalScale: 1.1 });
-        }
-        if (name.startsWith('MAT_DarkIron') || name.startsWith('MAT_ArmorSteel')) {
-          return this.getPBRMaterial('metal', 2.0, 2.0, {
-            roughness: 0.42,
-            metalness: 0.85,
-            color: name.startsWith('MAT_ArmorSteel') ? 0x6f7782 : 0x3b3f47,
-            normalScale: 0.6,
+          upgraded = this.getPBRMaterial('stone_wall', 1.45, 1.45, {
+            roughness: 0.94,
+            color: 0xd0c6b8,
+            normalScale: 1.35,
+          });
+        } else if (name.startsWith('MAT_Plaster')) {
+          upgraded = this.getPBRMaterial('plaster', 1.25, 1.25, {
+            roughness: 0.92,
+            color: 0xdfd0b7,
+            normalScale: 0.95,
+          });
+        } else if (name.startsWith('MAT_AgedWood')) {
+          upgraded = this.getPBRMaterial('wood_planks', 1.5, 1.5, {
+            roughness: 0.84,
+            color: 0x61422c,
+            normalScale: 1.15,
+          });
+        } else if (name.startsWith('MAT_RoofTiles')) {
+          upgraded = this.getPBRMaterial('roof_tiles', 1.7, 1.7, {
+            roughness: 0.86,
+            color: 0xa6634b,
+            normalScale: 1.25,
+          });
+        } else if (name.startsWith('MAT_DarkIron') || name.startsWith('MAT_ArmorSteel')) {
+          upgraded = this.getPBRMaterial('metal', 2.0, 2.0, {
+            roughness: name.startsWith('MAT_ArmorSteel') ? 0.34 : 0.46,
+            metalness: 0.88,
+            color: name.startsWith('MAT_ArmorSteel') ? 0x626b78 : 0x30343c,
+            normalScale: 0.65,
+          });
+        } else if (name.startsWith('MAT_Bark')) {
+          upgraded = this.getPBRMaterial('bark', 2.0, 3.0, {
+            roughness: 0.94,
+            color: 0x6e5844,
+            normalScale: 1.3,
           });
         }
-        return m;
+
+        if (!upgraded) return m;
+
+        // Apply Afterlight baked Cycles lightmap/AO on UV2 if available for this static building
+        if (lmTex && obj.geometry.attributes.uv1) {
+          const clone = upgraded.clone();
+          clone.aoMap = lmTex;
+          clone.aoMapIntensity = this.afterlightEnabled ? 0.95 : 0.0;
+          clone.lightMap = lmTex;
+          clone.lightMapIntensity = this.afterlightEnabled ? 0.42 : 0.0;
+          this.afterlightMaterials.push(clone);
+          return clone;
+        }
+        return upgraded;
       };
 
       if (Array.isArray(obj.material)) {
@@ -144,5 +225,14 @@ export class MaterialLibrary {
         obj.material = upgradeOne(obj.material);
       }
     });
+  }
+
+  public setAfterlightEnabled(enabled: boolean): void {
+    this.afterlightEnabled = enabled;
+    for (const mat of this.afterlightMaterials) {
+      mat.aoMapIntensity = enabled ? 0.95 : 0.0;
+      mat.lightMapIntensity = enabled ? 0.42 : 0.0;
+      mat.needsUpdate = true;
+    }
   }
 }
