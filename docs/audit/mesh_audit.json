@@ -1,0 +1,347 @@
+[
+  {
+    "file": "assets/buildings/medieval_house_a.glb",
+    "sizeKB": 748.7,
+    "meshObjects": 1,
+    "armatures": 0,
+    "animations": 0,
+    "triangles": 8700,
+    "vertices": 17686,
+    "dimensionsMeters": {
+      "x": 8.36,
+      "y": 9.39,
+      "z": 12.59
+    },
+    "materials": [
+      "MAT_AgedWood",
+      "MAT_DarkIron",
+      "MAT_Plaster",
+      "MAT_RoofTiles",
+      "MAT_StoneWall",
+      "MAT_WarmGlass"
+    ],
+    "hasUV1": true,
+    "hasUV2": true,
+    "degenerateFaces": 0,
+    "nonManifoldEdges": 17686
+  },
+  {
+    "file": "assets/buildings/medieval_house_b.glb",
+    "sizeKB": 674.0,
+    "meshObjects": 1,
+    "armatures": 0,
+    "animations": 0,
+    "triangles": 7692,
+    "vertices": 15924,
+    "dimensionsMeters": {
+      "x": 7.76,
+      "y": 8.59,
+      "z": 12.0
+    },
+    "materials": [
+      "MAT_AgedWood",
+      "MAT_DarkIron",
+      "MAT_Plaster",
+      "MAT_RoofTiles",
+      "MAT_StoneWall",
+      "MAT_WarmGlass"
+    ],
+    "hasUV1": true,
+    "hasUV2": true,
+    "degenerateFaces": 0,
+    "nonManifoldEdges": 15924
+  },
+  {
+    "file": "assets/buildings/portao_privacidade.glb",
+    "sizeKB": 182.6,
+    "meshObjects": 4,
+    "armatures": 0,
+    "animations": 0,
+    "triangles": 2016,
+    "vertices": 4112,
+    "dimensionsMeters": {
+      "x": 11.6,
+      "y": 3.6,
+      "z": 7.91
+    },
+    "materials": [
+      "MAT_AgedWood",
+      "MAT_BannerNavy",
+      "MAT_DarkIron",
+      "MAT_SmartTeal",
+      "MAT_StoneWall"
+    ],
+    "hasUV1": true,
+    "hasUV2": true,
+    "degenerateFaces": 0,
+    "nonManifoldEdges": 4112
+  },
+  {
+    "file": "assets/buildings/taverna_codice.glb",
+    "sizeKB": 967.7,
+    "meshObjects": 1,
+    "armatures": 0,
+    "animations": 0,
+    "triangles": 11232,
+    "vertices": 22856,
+    "dimensionsMeters": {
+      "x": 10.55,
+      "y": 11.82,
+      "z": 13.67
+    },
+    "materials": [
+      "MAT_AgedWood",
+      "MAT_BannerNavy",
+      "MAT_DarkIron",
+      "MAT_Plaster",
+      "MAT_RoofTiles",
+      "MAT_SmartTeal",
+      "MAT_StoneWall",
+      "MAT_WarmGlass"
+    ],
+    "hasUV1": true,
+    "hasUV2": true,
+    "degenerateFaces": 0,
+    "nonManifoldEdges": 22856
+  },
+  {
+    "file": "assets/characters/guerreiro_ordem.glb",
+    "sizeKB": 347.8,
+    "meshObjects": 35,
+    "armatures": 1,
+    "animations": 13,
+    "triangles": 4064,
+    "vertices": 2102,
+    "dimensionsMeters": {
+      "x": 1.9,
+      "y": 2.0,
+      "z": 2.91
+    },
+    "materials": [
+      "MAT_ArmorSteel",
+      "MAT_ArmorTrim",
+      "MAT_CloakNavy",
+      "MAT_Gambeson",
+      "MAT_Hair",
+      "MAT_Leather",
+      "MAT_Skin",
+      "MAT_SmartTeal"
+    ],
+    "hasUV1": true,
+    "hasUV2": false,
+    "degenerateFaces": 0,
+    "nonManifoldEdges": 0
+  },
+  {
+    "file": "assets/characters/mestre_aldric.glb",
+    "sizeKB": 123.3,
+    "meshObjects": 28,
+    "armatures": 1,
+    "animations": 2,
+    "triangles": 2444,
+    "vertices": 1278,
+    "dimensionsMeters": {
+      "x": 1.9,
+      "y": 2.0,
+      "z": 2.91
+    },
+    "materials": [
+      "MAT_AldricApron",
+      "MAT_AldricBeard",
+      "MAT_AldricTunic",
+      "MAT_AldricVest",
+      "MAT_Leather",
+      "MAT_Skin",
+      "MAT_SmartTeal"
+    ],
+    "hasUV1": true,
+    "hasUV2": false,
+    "degenerateFaces": 0,
+    "nonManifoldEdges": 0
+  },
+  {
+    "file": "assets/characters/sentinela_inimigo.glb",
+    "sizeKB": 330.6,
+    "meshObjects": 34,
+    "armatures": 1,
+    "animations": 13,
+    "triangles": 3596,
+    "vertices": 1866,
+    "dimensionsMeters": {
+      "x": 1.9,
+      "y": 2.0,
+      "z": 2.95
+    },
+    "materials": [
+      "MAT_EnemyCloak",
+      "MAT_EnemyCloth",
+      "MAT_EnemyCrimson",
+      "MAT_EnemySteel",
+      "MAT_Leather",
+      "MAT_VisorGlow"
+    ],
+    "hasUV1": true,
+    "hasUV2": false,
+    "degenerateFaces": 0,
+    "nonManifoldEdges": 0
+  },
+  {
+    "file": "assets/weapons/escudo_iniciacao.glb",
+    "sizeKB": 35.3,
+    "meshObjects": 1,
+    "armatures": 0,
+    "animations": 0,
+    "triangles": 432,
+    "vertices": 720,
+    "dimensionsMeters": {
+      "x": 0.61,
+      "y": 0.15,
+      "z": 0.8
+    },
+    "materials": [
+      "MAT_AgedWood",
+      "MAT_ShieldNavy",
+      "MAT_ShieldRim",
+      "MAT_SmartTeal"
+    ],
+    "hasUV1": true,
+    "hasUV2": true,
+    "degenerateFaces": 0,
+    "nonManifoldEdges": 864
+  },
+  {
+    "file": "assets/weapons/espada_conhecimento.glb",
+    "sizeKB": 74.6,
+    "meshObjects": 1,
+    "armatures": 0,
+    "animations": 0,
+    "triangles": 1020,
+    "vertices": 1632,
+    "dimensionsMeters": {
+      "x": 0.42,
+      "y": 0.07,
+      "z": 1.55
+    },
+    "materials": [
+      "MAT_BladeSteel",
+      "MAT_GripLeather",
+      "MAT_Guard",
+      "MAT_SmartTeal"
+    ],
+    "hasUV1": true,
+    "hasUV2": true,
+    "degenerateFaces": 0,
+    "nonManifoldEdges": 2040
+  },
+  {
+    "file": "assets/weapons/espada_iniciacao.glb",
+    "sizeKB": 40.5,
+    "meshObjects": 1,
+    "armatures": 0,
+    "animations": 0,
+    "triangles": 540,
+    "vertices": 864,
+    "dimensionsMeters": {
+      "x": 0.24,
+      "y": 0.06,
+      "z": 1.39
+    },
+    "materials": [
+      "MAT_BladeSteel",
+      "MAT_GripLeather",
+      "MAT_Guard"
+    ],
+    "hasUV1": true,
+    "hasUV2": true,
+    "degenerateFaces": 0,
+    "nonManifoldEdges": 1080
+  },
+  {
+    "file": "assets/environments/medieval_rock.glb",
+    "sizeKB": 8.1,
+    "meshObjects": 1,
+    "armatures": 0,
+    "animations": 0,
+    "triangles": 320,
+    "vertices": 162,
+    "dimensionsMeters": {
+      "x": 2.81,
+      "y": 2.32,
+      "z": 1.15
+    },
+    "materials": [
+      "MAT_StoneWall"
+    ],
+    "hasUV1": true,
+    "hasUV2": false,
+    "degenerateFaces": 0,
+    "nonManifoldEdges": 0
+  },
+  {
+    "file": "assets/environments/medieval_tree.glb",
+    "sizeKB": 103.6,
+    "meshObjects": 1,
+    "armatures": 0,
+    "animations": 0,
+    "triangles": 5028,
+    "vertices": 3018,
+    "dimensionsMeters": {
+      "x": 7.72,
+      "y": 7.45,
+      "z": 6.73
+    },
+    "materials": [
+      "MAT_Bark",
+      "MAT_LeafDark",
+      "MAT_LeafGold",
+      "MAT_LeafWarm"
+    ],
+    "hasUV1": false,
+    "hasUV2": false,
+    "degenerateFaces": 0,
+    "nonManifoldEdges": 0
+  },
+  {
+    "file": "assets/environments/mountain_range.glb",
+    "sizeKB": 10.3,
+    "meshObjects": 1,
+    "armatures": 0,
+    "animations": 0,
+    "triangles": 432,
+    "vertices": 288,
+    "dimensionsMeters": {
+      "x": 296.0,
+      "y": 296.0,
+      "z": 40.79
+    },
+    "materials": [
+      "MAT_MountainRock"
+    ],
+    "hasUV1": false,
+    "hasUV2": false,
+    "degenerateFaces": 0,
+    "nonManifoldEdges": 144
+  },
+  {
+    "file": "assets/environments/wall_ivy.glb",
+    "sizeKB": 68.9,
+    "meshObjects": 1,
+    "armatures": 0,
+    "animations": 0,
+    "triangles": 2400,
+    "vertices": 2260,
+    "dimensionsMeters": {
+      "x": 2.73,
+      "y": 0.15,
+      "z": 3.65
+    },
+    "materials": [
+      "MAT_IvyLeaf",
+      "MAT_IvyStem"
+    ],
+    "hasUV1": false,
+    "hasUV2": false,
+    "degenerateFaces": 0,
+    "nonManifoldEdges": 1898
+  }
+]

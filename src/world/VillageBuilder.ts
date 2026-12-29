@@ -161,10 +161,10 @@ export class VillageBuilder {
     mountains.scene.position.set(0, -1, 0);
     this.group.add(mountains.scene);
 
-    // Place Taverna do Códice on West side of central plaza facing East (+X)
+    // Place Taverna do Códice on West side of central plaza facing East (+X) toward the street
     const tavernObj = tavern.scene;
     tavernObj.position.set(-14.2, 0, 5.8);
-    tavernObj.rotation.y = Math.PI * 0.5;
+    tavernObj.rotation.y = -Math.PI * 0.5;
     this.group.add(tavernObj);
     this.physics.addStaticBox({ x: -14.2, y: 3.5, z: 5.8, hx: 4.9, hy: 3.5, hz: 4.5 });
 

@@ -253,6 +253,57 @@ export class GameEngine {
     this.events.emit('mode:changed', { mode: next, previous: prev });
   }
 
+  public setDiagnosticMode(
+    mode: 'none' | 'albedo' | 'roughness' | 'metallic' | 'normals' | 'uv',
+  ): void {
+    const scene = this.rendererManager.scene;
+    if (mode === 'none') {
+      scene.overrideMaterial = null;
+      return;
+    }
+    if (mode === 'normals') {
+      scene.overrideMaterial = new THREE.MeshNormalMaterial();
+      return;
+    }
+    if (mode === 'uv') {
+      // Checkerboard UV & texel density diagnostic shader
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d')!;
+      for (let y = 0; y < 8; y++) {
+        for (let x = 0; x < 8; x++) {
+          ctx.fillStyle = (x + y) % 2 === 0 ? '#06b2b2' : '#1b2230';
+          ctx.fillRect(x * 32, y * 32, 32, 32);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      scene.overrideMaterial = new THREE.MeshBasicMaterial({ map: tex });
+      return;
+    }
+    // Albedo / Roughness / Metallic flat visualization via MeshBasicMaterial / standard channel inspection
+    if (mode === 'albedo') {
+      scene.overrideMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: false });
+      return;
+    }
+    if (mode === 'roughness') {
+      scene.overrideMaterial = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 1.0,
+        metalness: 0.0,
+      });
+      return;
+    }
+    if (mode === 'metallic') {
+      scene.overrideMaterial = new THREE.MeshStandardMaterial({
+        color: 0xd0d8e0,
+        roughness: 0.2,
+        metalness: 1.0,
+      });
+    }
+  }
+
   public setVisualOptions(patch: Partial<VisualOptions>): void {
     this.visualOptions = { ...this.visualOptions, ...patch };
     const v = this.visualOptions;
