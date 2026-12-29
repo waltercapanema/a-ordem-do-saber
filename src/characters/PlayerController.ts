@@ -127,12 +127,18 @@ export class PlayerController {
         this.hasIntegratedWeapons = true;
       }
       if (obj instanceof THREE.Mesh && !clean.includes('ordemcrimsoncloak')) {
+        const wearTex = new THREE.TextureLoader().load('/assets/textures/armor_wear_rough.png');
+        wearTex.wrapS = wearTex.wrapT = THREE.RepeatWrapping;
+        wearTex.repeat.set(3, 3);
         const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
         for (const m of mats) {
           if (m instanceof THREE.MeshStandardMaterial) {
-            m.color.setHex(0x4c515c); // Darkened blackened-steel medieval armor look
-            m.metalness = 0.68;
-            m.roughness = 0.38;
+            m.color.setHex(0x525864); // Weathered dark blackened-steel armor
+            m.metalness = 0.76;
+            m.roughness = 0.58;
+            m.roughnessMap = wearTex;
+            m.envMapIntensity = 0.85;
+            m.needsUpdate = true;
           }
         }
       }

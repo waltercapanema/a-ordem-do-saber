@@ -50,6 +50,7 @@ function buildInstancedFromGLB(
  */
 export class VillageBuilder {
   public group = new THREE.Group();
+  public foliageGroup = new THREE.Group();
   public interactions: InteractionPoint[] = [];
   public lanternLights: { light: THREE.PointLight; baseIntensity: number; phase: number }[] = [];
 
@@ -68,12 +69,36 @@ export class VillageBuilder {
   constructor(physics: PhysicsWorld) {
     this.physics = physics;
     this.group.name = 'VilaDaIniciacao_HeroSlice';
+    this.foliageGroup.name = 'VilaFoliageGroup';
+    this.group.add(this.foliageGroup);
   }
 
   public setPlanarReflectionEnabled(enabled: boolean): void {
     if (this.heroReflector) {
       this.heroReflector.visible = enabled;
     }
+  }
+
+  public setFoliageEnabled(enabled: boolean): void {
+    this.foliageGroup.visible = enabled;
+  }
+
+  private createOrganicPuddleShape(): THREE.ShapeGeometry {
+    const pts = [
+      new THREE.Vector2(-0.85, -4.4),
+      new THREE.Vector2(0.45, -4.8),
+      new THREE.Vector2(1.15, -2.6),
+      new THREE.Vector2(0.85, -0.4),
+      new THREE.Vector2(1.25, 2.0),
+      new THREE.Vector2(0.75, 4.5),
+      new THREE.Vector2(-0.45, 4.7),
+      new THREE.Vector2(-1.05, 2.2),
+      new THREE.Vector2(-0.72, -0.3),
+      new THREE.Vector2(-1.12, -2.5),
+    ];
+    const curve = new THREE.SplineCurve(pts);
+    const shape = new THREE.Shape(curve.getPoints(48));
+    return new THREE.ShapeGeometry(shape, 1);
   }
 
   public async build(
@@ -88,14 +113,14 @@ export class VillageBuilder {
     // 1. Outer natural meadow/earth terrain + 3D-Displaced Cobblestone Street
     const outerGround = new THREE.Mesh(
       new THREE.PlaneGeometry(280, 280),
-      materials.getPBRMaterial('mud', 38, 38, { roughness: 0.95, color: 0x5c6448, normalScale: 1.15 }),
+      materials.getPBRMaterial('mud', 38, 38, { roughness: 0.96, color: 0x5c664a, normalScale: 1.15 }),
     );
     outerGround.rotation.x = -Math.PI / 2;
     outerGround.position.y = -0.04;
     outerGround.receiveShadow = true;
     this.group.add(outerGround);
 
-    // Load all real CC0 & sculpted v4.1 hero GLBs in parallel
+    // Load all real CC0 & sculpted v4.2 hero GLBs in parallel
     const [
       cobbleStreet,
       alpineVista,
@@ -109,6 +134,9 @@ export class VillageBuilder {
       heroPine,
       tavernIvy,
       stoneWall,
+      gateBanner,
+      hayBale,
+      crateOpt,
       aldricExt,
       barrelOpt,
       lanternOpt,
@@ -130,6 +158,9 @@ export class VillageBuilder {
       assetLoader.load('/assets/hero_v4/hero_pine_ph.glb', false),
       assetLoader.load('/assets/hero_v4/tavern_ivy_v41.glb', false),
       assetLoader.load('/assets/hero_v4/stone_wall_section.glb', false),
+      assetLoader.load('/assets/hero_v4/gatehouse_banner_v42.glb', false),
+      assetLoader.load('/assets/hero_v4/hay_bale_v42.glb', false),
+      assetLoader.load('/assets/environments/optimized/crate_opt.glb', false),
       assetLoader.load('/assets/characters/mestre_aldric.glb', false),
       assetLoader.load('/assets/environments/optimized/barrel_opt.glb', false),
       assetLoader.load('/assets/environments/optimized/lantern_opt.glb', false),
@@ -140,13 +171,13 @@ export class VillageBuilder {
       assetLoader.load('/assets/hero_v4/ph_flowers/flower_heliophila_1k.gltf', false),
     ]);
 
-    // Apply matte, worn, dirt-varied 2K Poly Haven Cobblestone PBR (eliminating excessive specular sheen)
-    const cobbleMat = materials.getPBRMaterial('cobblestone', 0.72, 0.72, {
-      roughness: 0.84,
-      color: 0x797168,
-      normalScale: 2.35,
+    // Apply matte, worn, low-sheen 2K Poly Haven Cobblestone PBR (eliminating artificial specular shine)
+    const cobbleMat = materials.getPBRMaterial('cobblestone', 0.68, 0.68, {
+      roughness: 0.90,
+      color: 0x8a8176,
+      normalScale: 2.25,
     });
-    cobbleMat.envMapIntensity = 0.42;
+    cobbleMat.envMapIntensity = 0.24;
     cobbleStreet.scene.traverse((o) => {
       if (o instanceof THREE.Mesh) {
         o.material = cobbleMat;
@@ -156,60 +187,65 @@ export class VillageBuilder {
     cobbleStreet.scene.position.set(0, 0, -2);
     this.group.add(cobbleStreet.scene);
 
-    // 2. Organic Damp Rainwater Puddle (roughness & ripple modulated — NO harsh flat mirror!)
+    // 2. Physically Coherent Rainwater Puddle (Dry -> Damp Transition -> Luminous Rippled Water — NO Black Hole!)
     const puddleAlpha = materials.createPuddleAlphaMap();
-    // Subtle dark wet-cobble transition ring around the puddle
+    // Layer A: Subtle damp cobblestone transition halo around puddle
     const dampRingMat = new THREE.MeshStandardMaterial({
-      color: 0x26211c,
-      roughness: 0.36,
-      metalness: 0.08,
+      color: 0x5c534a,
+      roughness: 0.34,
+      metalness: 0.05,
       alphaMap: puddleAlpha,
       transparent: true,
-      opacity: 0.52,
+      opacity: 0.34,
       depthWrite: false,
     });
-    const dampRing = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 13.0), dampRingMat);
+    const dampRing = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 12.2), dampRingMat);
     dampRing.rotation.x = -Math.PI / 2;
     dampRing.position.set(2.05, 0.052, 6.2);
     this.group.add(dampRing);
 
-    const heroPuddleGeo = new THREE.CircleGeometry(1.0, 32);
-    heroPuddleGeo.scale(1.15, 4.6, 1.0);
+    // Layer B: Luminous organic multi-lobed planar reflector reflecting golden sky & warm tavern lanterns
+    const heroPuddleGeo = this.createOrganicPuddleShape();
     this.heroReflector = new Reflector(heroPuddleGeo, {
       clipBias: 0.003,
       textureWidth: 512,
       textureHeight: 512,
-      color: 0x3b3630, // Attenuated dark rainwater reflection (not a crisp 100% mirror)
+      color: 0xa29d96, // Luminous natural reflection (eliminating black-hole look!)
     });
     this.heroReflector.rotation.x = -Math.PI / 2;
     this.heroReflector.position.set(2.05, 0.058, 6.2);
     this.group.add(this.heroReflector);
 
+    // Layer C: Translucent Fresnel-rippled shallow water film modulating roughness & ripples
     const rippleNor = this.createWaterRippleNormalMap();
     this.wetPuddleMat = new THREE.MeshStandardMaterial({
-      color: 0x2c2822,
-      roughness: 0.22,
-      metalness: 0.25,
+      color: 0x8ea0b2,
+      roughness: 0.14,
+      metalness: 0.12,
       normalMap: rippleNor,
-      normalScale: new THREE.Vector2(0.45, 0.45),
+      normalScale: new THREE.Vector2(0.32, 0.32),
       alphaMap: puddleAlpha,
       transparent: true,
-      opacity: 0.68,
+      opacity: 0.28,
       depthWrite: false,
     });
-    const puddleOverlay = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 11.4), this.wetPuddleMat);
+    const puddleOverlay = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 11.0), this.wetPuddleMat);
     puddleOverlay.rotation.x = -Math.PI / 2;
-    puddleOverlay.position.set(2.05, 0.063, 6.2);
+    puddleOverlay.position.set(2.05, 0.062, 6.2);
     this.group.add(puddleOverlay);
 
-    // 3. 360° Ridged Snowy Alpine Mountains + Detailed Multi-Tower Medieval Citadel Castle
-    const alpineStoneMat = materials.getPBRMaterial('stone_wall', 18, 18, {
-      roughness: 0.94,
+    // 3. Geological Snowy Alpine Mountains (crisp sunlit snowfields + rocky normal relief + sky aerial scatter)
+    const alpineStoneMat = materials.getPBRMaterial('stone_wall', 16, 16, {
+      roughness: 0.88,
       color: 0xffffff,
-      normalScale: 2.0,
+      normalScale: 1.6,
     });
+    alpineStoneMat.map = null; // Let crisp snow/granite/forest vertex colors shine without dark-brown diffuse darkening
     alpineStoneMat.vertexColors = true;
+    alpineStoneMat.emissive = new THREE.Color(0x3a4c66); // Atmospheric blue-sky aerial bounce
+    alpineStoneMat.emissiveIntensity = 0.38;
     alpineStoneMat.side = THREE.DoubleSide;
+    alpineStoneMat.needsUpdate = true;
     alpineVista.scene.traverse((o) => {
       if (o instanceof THREE.Mesh) {
         o.material = alpineStoneMat;
@@ -217,78 +253,91 @@ export class VillageBuilder {
     });
     this.group.add(alpineVista.scene);
 
-    castle.scene.position.set(11.0, 20.5, -70.0);
-    castle.scene.rotation.y = -0.25;
-    castle.scene.scale.setScalar(1.05);
+    // Position Detailed Multi-Tower Citadel Castle prominently on the right-center alpine ridge above the Gatehouse!
+    castle.scene.position.set(12.2, 13.8, -58.0);
+    castle.scene.rotation.y = -0.28;
+    castle.scene.scale.setScalar(0.74);
     this.group.add(castle.scene);
 
-    // Climbing Ivy & Violet Blossoms on Taverna do Saber corner + left house facade
-    const ivyTavern = tavernIvy.scene;
-    ivyTavern.position.set(4.95, 0.05, 1.5);
-    ivyTavern.rotation.y = -Math.PI * 0.5;
-    this.group.add(ivyTavern);
-    const ivyTavernRight = tavernIvy.scene.clone(true);
-    ivyTavernRight.position.set(4.95, 0.05, 7.6);
-    ivyTavernRight.rotation.y = -Math.PI * 0.5;
-    ivyTavernRight.scale.set(0.85, 0.9, 0.85);
-    this.group.add(ivyTavernRight);
-    const ivyLeftHouse = tavernIvy.scene.clone(true);
-    ivyLeftHouse.position.set(-5.35, 0.1, 7.4);
-    ivyLeftHouse.rotation.y = Math.PI * 0.5;
-    ivyLeftHouse.scale.set(0.9, 0.88, 0.9);
-    this.group.add(ivyLeftHouse);
+    // Naturalistic Botanical Climbing Ivy & Blossoms on Taverna do Saber + Left House
+    const ivyPlacements: [number, number, number, number, number][] = [
+      [4.95, 0.05, 1.4, -Math.PI * 0.5, 1.0],
+      [4.95, 0.05, 7.6, -Math.PI * 0.5, 0.88],
+      [-5.35, 0.1, 7.4, Math.PI * 0.5, 0.92],
+    ];
+    for (const [ix, iy, iz, iry, isc] of ivyPlacements) {
+      const iv = tavernIvy.scene.clone(true);
+      iv.position.set(ix, iy, iz);
+      iv.rotation.y = iry;
+      iv.scale.setScalar(isc);
+      iv.traverse((o) => {
+        if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial) {
+          o.material.side = THREE.DoubleSide;
+          o.material.alphaTest = 0.35;
+        }
+      });
+      this.foliageGroup.add(iv);
+    }
 
-    // Dense Poly Haven Pines strictly flanking the village & foothills (NEVER blocking central street or Gatehouse!)
+    // Instanced Perimeter Stone Walls (reducing draw calls)
+    const wallInst = buildInstancedFromGLB(
+      stoneWall.scene,
+      [
+        { pos: [14.5, 0, 10.5], rotY: 0.2 }, { pos: [19.5, 0, 13.5], rotY: 0.5 },
+        { pos: [-14.5, 0, 10.5], rotY: -0.2 }, { pos: [-19.5, 0, 13.5], rotY: -0.5 },
+        { pos: [14.2, 0, -14.5], rotY: -0.1 }, { pos: [-14.2, 0, -14.5], rotY: 0.1 },
+        { pos: [9.5, 0, -22.2], rotY: 0 }, { pos: [-9.5, 0, -22.2], rotY: 0 },
+      ],
+      true,
+    );
+    if (wallInst) this.group.add(wallInst);
+
+    // Flanking Poly Haven Pines (strictly outside central corridor, placed in foliageGroup for A/B tests)
     const pinePlacements: [number, number, number, number][] = [
-      [-16.5, -19.0, 1.05, 0.2], [16.5, -19.0, 1.05, 1.4],
-      [-21.0, -29.0, 1.2, 2.1],  [21.0, -29.0, 1.2, 0.8],
-      [-15.5, -36.0, 1.3, 3.0],  [15.5, -36.0, 1.3, 1.1],
-      [-19.5, 4.0, 1.15, 2.4],   [19.5, 3.0, 1.15, 1.8],
-      [-18.0, 17.0, 1.15, 0.9],  [18.0, 17.0, 1.15, 2.7],
-      [-12.0, 26.0, 1.2, 1.5],   [12.0, 26.0, 1.2, 3.2],
+      [-17.5, -19.5, 1.0, 0.2], [17.5, -19.5, 1.0, 1.4],
+      [-21.5, -29.0, 1.15, 2.1], [21.5, -29.0, 1.15, 0.8],
+      [-16.0, -37.0, 1.25, 3.0], [16.5, -37.0, 1.25, 1.1],
+      [-19.5, 4.0, 1.1, 2.4], [19.5, 3.0, 1.1, 1.8],
+      [-18.0, 17.0, 1.1, 0.9], [18.0, 17.0, 1.1, 2.7],
+      [-12.5, 26.0, 1.15, 1.5], [12.5, 26.0, 1.15, 3.2],
     ];
     for (const [px, pz, ps, pry] of pinePlacements) {
       const p = heroPine.scene.clone(true);
       p.position.set(px, 0, pz);
       p.rotation.y = pry;
       p.scale.setScalar(ps);
-      this.group.add(p);
-    }
-
-    const wallPlacements: [number, number, number][] = [
-      [14.5, 10.5, 0.2], [19.5, 13.5, 0.5], [-14.5, 10.5, -0.2], [-19.5, 13.5, -0.5],
-      [14.2, -14.5, -0.1], [-14.2, -14.5, 0.1], [9.5, -22.2, 0], [-9.5, -22.2, 0],
-    ];
-    for (const [wx, wz, wry] of wallPlacements) {
-      const w = stoneWall.scene.clone(true);
-      w.position.set(wx, 0, wz);
-      w.rotation.y = wry;
-      this.group.add(w);
+      this.foliageGroup.add(p);
     }
 
     // Scatter Poly Haven purple medieval flowers around Tavern base, curbs, and left house
     const flowerCoords: [number, number, number][] = [
-      [5.1, 2.1, 1.6], [5.1, 6.2, 1.5], [5.3, 8.8, 1.7],
-      [-5.5, 8.2, 1.6], [-5.5, 2.4, 1.5], [-5.8, -3.0, 1.6],
+      [5.1, 2.1, 1.5], [5.1, 6.2, 1.4], [5.3, 8.8, 1.6],
+      [-5.5, 8.2, 1.5], [-5.5, 2.4, 1.4], [-5.8, -3.0, 1.5],
     ];
     for (const [fx, fz, fs] of flowerCoords) {
       const fl = phFlowers.scene.clone(true);
       fl.position.set(fx, 0.02, fz);
       fl.rotation.y = fx + fz;
       fl.scale.setScalar(fs);
-      this.group.add(fl);
+      this.foliageGroup.add(fl);
     }
 
-    // 4. HERO ARCHITECTURE — Right Foreground: TAVERNA DO SABER
+    // 4. HERO ARCHITECTURE — Right Foreground: TAVERNA DO SABER (with natural weathered tone)
     const tavernObj = tavern.scene;
     tavernObj.position.set(8.6, 0, 4.2);
-    tavernObj.rotation.y = -Math.PI * 0.5; // Front arched doorway faces West (-X) onto the street
+    tavernObj.rotation.y = -Math.PI * 0.5;
     this.group.add(tavernObj);
     this.physics.addStaticBox({ x: 8.6, y: 4.5, z: 4.2, hx: 3.6, hy: 4.5, hz: 4.1 });
     this.addTavernSignboard();
 
-    // Welcoming NPC Mestre Aldric standing right outside the Tavern doorway (matching reference!)
+    // Welcoming NPC Mestre Aldric (re-shaded to match realistic weathered medieval palette)
     const aldricObj = aldricExt.scene;
+    aldricObj.traverse((o) => {
+      if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial) {
+        o.material.color.setHex(0xc4b8a8);
+        o.material.roughness = 0.84;
+      }
+    });
     aldricObj.position.set(4.5, 0.02, 4.6);
     aldricObj.rotation.y = -Math.PI * 0.55;
     this.group.add(aldricObj);
@@ -300,14 +349,12 @@ export class VillageBuilder {
     }
 
     // 5. HERO ARCHITECTURE — Two Distinct Medieval Buildings on Left + Right Midground
-    // Building 1 (Left Foreground): Half-Timbered Medieval House
     const h1 = house1.scene;
     h1.position.set(-9.2, 0, 4.5);
     h1.rotation.y = Math.PI * 0.5;
     this.group.add(h1);
     this.physics.addStaticBox({ x: -9.2, y: 4.2, z: 4.5, hx: 3.7, hy: 4.2, hz: 4.2 });
 
-    // Building 2 (Left Midground): Open-Timber Medieval Blacksmith Forge with glowing hearth
     const h2 = house2.scene;
     h2.position.set(-8.6, 0, -6.8);
     h2.rotation.y = Math.PI * 0.48;
@@ -317,26 +364,38 @@ export class VillageBuilder {
     forgeGlow.position.set(-8.0, 1.6, -6.8);
     this.group.add(forgeGlow);
 
-    // Supporting House (Right Midground) framing the street corridor to the Gatehouse
     const h3 = house1.scene.clone(true);
     h3.position.set(9.4, 0, -7.2);
     h3.rotation.y = -Math.PI * 0.52;
     this.group.add(h3);
     this.physics.addStaticBox({ x: 9.4, y: 4.2, z: -7.2, hx: 3.7, hy: 4.2, hz: 4.2 });
 
-    // 6. Monumental Stone Castle Gatehouse ahead (z = -22)
+    // 6. Monumental Weathered Stone Castle Gatehouse + Twin Crimson Ordem do Saber Banners
     const gateObj = gatehouse.scene;
+    gateObj.traverse((o) => {
+      if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial) {
+        o.material.color.setHex(0xc4b9aa); // Natural weathered limestone aging
+        o.material.roughness = 0.88;
+      }
+    });
     gateObj.position.copy(this.gatePos);
     this.group.add(gateObj);
     this.physics.addStaticBox({ x: -5.4, y: 5.5, z: -22.0, hx: 2.4, hy: 5.5, hz: 4.5 });
     this.physics.addStaticBox({ x: 5.4, y: 5.5, z: -22.0, hx: 2.4, hy: 5.5, hz: 4.5 });
 
-    // Subtle turquoise arcane light behind the portcullis when locked (no flat prototype ring!)
+    // Twin Crimson Ordem do Saber Banners hanging on the front of the Gatehouse towers (matching reference!)
+    for (const bx of [-3.85, 3.85]) {
+      const b = gateBanner.scene.clone(true);
+      b.position.set(bx, 8.6, -15.05);
+      this.group.add(b);
+    }
+
+    // Subtle turquoise arcane light behind the portcullis when locked
     this.gatePortalGlow = new THREE.Mesh(
       new THREE.SphereGeometry(0.01, 4, 4),
       new THREE.MeshBasicMaterial({ color: 0x06b2b2, visible: false }),
     );
-    const sealLight = new THREE.PointLight(0x06b2b2, 3.5, 9, 1.6);
+    const sealLight = new THREE.PointLight(0x06b2b2, 3.2, 9, 1.6);
     this.gatePortalGlow.add(sealLight);
     this.gatePortalGlow.position.set(0, 2.8, -21.2);
     this.gatePortalGlow.visible = !this.gateIsOpen;
@@ -345,16 +404,35 @@ export class VillageBuilder {
     if (!this.gateIsOpen) {
       this.physics.addStaticBox({ id: 'gate_blocker', x: 0, y: 2.5, z: -21.0, hx: 2.8, hy: 2.5, hz: 0.8 });
     }
-    // World boundary colliders
     this.physics.addStaticBox({ x: -18, y: 4, z: 0, hx: 1, hy: 4, hz: 36 });
     this.physics.addStaticBox({ x: 18, y: 4, z: 0, hx: 1, hy: 4, hz: 36 });
     this.physics.addStaticBox({ x: 0, y: 4, z: 26, hx: 18, hy: 4, hz: 1 });
     this.physics.addStaticBox({ x: 0, y: 4, z: -36, hx: 18, hy: 4, hz: 1 });
 
-    // 7. Street Clutter & Story Props (Wooden Cart, Poly Haven Barrels, Bucket, Warm Tavern Lanterns)
+    // 7. Rich Medieval Street Props (Cart, Hay Bales, Instanced Barrels & Crates, Bucket, Warm Lanterns)
     cart.scene.position.set(-5.3, 0, 9.5);
     cart.scene.rotation.y = 0.42;
     this.group.add(cart.scene);
+
+    const hayInst = buildInstancedFromGLB(
+      hayBale.scene,
+      [
+        { pos: [-6.4, 0, 11.4], rotY: 0.3, scale: 1.05 },
+        { pos: [-5.1, 0, 12.1], rotY: 1.4, scale: 0.82 },
+      ],
+      true,
+    );
+    if (hayInst) this.group.add(hayInst);
+
+    const crateInst = buildInstancedFromGLB(
+      crateOpt.scene,
+      [
+        { pos: [-5.5, 0, -2.2], rotY: 0.25, scale: 0.85 },
+        { pos: [5.4, 0, -1.8], rotY: -0.4, scale: 0.82 },
+      ],
+      true,
+    );
+    if (crateInst) this.group.add(crateInst);
 
     const barrelInst = buildInstancedFromGLB(
       barrelOpt.scene,
@@ -413,46 +491,45 @@ export class VillageBuilder {
       t.position.set(x, 0, z);
       t.rotation.y = ry;
       t.scale.setScalar(sc);
-      this.group.add(t);
+      this.foliageGroup.add(t);
       this.swayTrees.push({ obj: t, baseRotZ: 0, phase: idx * 0.8 });
     });
 
-    // Photorealistic Poly Haven Mossy Rocks, Grass & Ferns lining curbs
-    const rockCoords: [number, number, number][] = [
-      [-6.6, 11.2, 0.85],
-      [6.4, 10.6, 0.75],
-      [-7.4, -15.0, 1.1],
-      [7.4, -15.2, 1.05],
-    ];
-    for (const [x, z, sc] of rockCoords) {
-      const r = phRocks.scene.clone(true);
-      r.position.set(x, 0, z);
-      r.scale.setScalar(sc);
-      this.group.add(r);
-    }
+    // Instanced Photorealistic Poly Haven Mossy Rocks, Grass & Ferns lining curbs
+    const rockInst = buildInstancedFromGLB(
+      phRocks.scene,
+      [
+        { pos: [-6.6, 0, 11.2], scale: 0.85 },
+        { pos: [6.4, 0, 10.6], scale: 0.75 },
+        { pos: [-7.4, 0, -15.0], scale: 1.1 },
+        { pos: [7.4, 0, -15.2], scale: 1.05 },
+      ],
+      true,
+    );
+    if (rockInst) this.group.add(rockInst);
 
-    const grassCoords: [number, number, number][] = [
-      [-5.8, 11.0, 1.4], [-5.6, 8.0, 1.3], [-5.9, 2.2, 1.3], [-5.6, -2.5, 1.4], [-5.8, -11.5, 1.5],
-      [5.4, 10.2, 1.4],  [5.2, 1.4, 1.2],  [5.6, -2.8, 1.3], [5.8, -11.8, 1.4],
-    ];
-    for (const [x, z, sc] of grassCoords) {
-      const g = phGrass.scene.clone(true);
-      g.position.set(x, 0, z);
-      g.rotation.y = x * 1.7 + z;
-      g.scale.setScalar(sc);
-      this.group.add(g);
-    }
+    const grassInst = buildInstancedFromGLB(
+      phGrass.scene,
+      [
+        { pos: [-5.8, 0, 11.0], rotY: 1.2, scale: 1.4 }, { pos: [-5.6, 0, 8.0], rotY: 2.5, scale: 1.3 },
+        { pos: [-5.9, 0, 2.2], rotY: 0.8, scale: 1.3 },  { pos: [-5.6, 0, -2.5], rotY: 3.1, scale: 1.4 },
+        { pos: [-5.8, 0, -11.5], rotY: 1.9, scale: 1.5 }, { pos: [5.4, 0, 10.2], rotY: 0.4, scale: 1.4 },
+        { pos: [5.2, 0, 1.4], rotY: 2.2, scale: 1.2 },   { pos: [5.6, 0, -2.8], rotY: 1.1, scale: 1.3 },
+        { pos: [5.8, 0, -11.8], rotY: 2.8, scale: 1.4 },
+      ],
+      false,
+    );
+    if (grassInst) this.foliageGroup.add(grassInst);
 
-    const fernCoords: [number, number, number][] = [
-      [-6.2, 10.0, 1.2], [-6.1, -1.5, 1.3], [5.6, 9.2, 1.2], [6.0, -13.0, 1.3],
-    ];
-    for (const [x, z, sc] of fernCoords) {
-      const f = phFern.scene.clone(true);
-      f.position.set(x, 0, z);
-      f.rotation.y = x + z;
-      f.scale.setScalar(sc);
-      this.group.add(f);
-    }
+    const fernInst = buildInstancedFromGLB(
+      phFern.scene,
+      [
+        { pos: [-6.2, 0, 10.0], rotY: 0.5, scale: 1.2 }, { pos: [-6.1, 0, -1.5], rotY: 1.7, scale: 1.3 },
+        { pos: [5.6, 0, 9.2], rotY: 2.4, scale: 1.2 },   { pos: [6.0, 0, -13.0], rotY: 0.9, scale: 1.3 },
+      ],
+      false,
+    );
+    if (fernInst) this.foliageGroup.add(fernInst);
 
     // Instanced carved stone road curbs lining both sides
     this.buildStoneCurbs(materials);

@@ -86,7 +86,16 @@ Todos os modelos abaixo substituíram os assets procedurais e o manequim Xbot em
 | `assets/hero_v4/citadel_castle_v41.glb` | `tools/blender/build_v41_environment_assets.py` + Poly Haven 2K PBR | Original / CC0 1.0 | ~21,8 MB | Cidadela medieval multi-torres com telhados cônicos, ameias, janelas iluminadas e estandartes |
 | `assets/hero_v4/hero_pine_ph.glb` | Poly Haven (`fir_sapling_medium`, tronco único centralizado e decimado em Blender) | CC0 1.0 | ~4,79 MB | Conífera alpina fotogramétrica para floresta de contorno |
 | `assets/hero_v4/ph_flowers/flower_heliophila_1k.gltf` | Poly Haven (`flower_heliophila`) | CC0 1.0 | ~3,8 MB | Flores silvestres violeta junto à Taverna do Saber e meio-fio |
-| `assets/hero_v4/tavern_ivy_v41.glb` | `tools/blender/build_v41_environment_assets.py` | Original do Projeto | ~190 KB | Trepadeiras 3D com folhas e flores violeta escalando a fachada da taverna e casas |
-| `assets/hero_v4/stone_wall_section.glb` | `tools/blender/build_v41_environment_assets.py` + Poly Haven 2K PBR | Original / CC0 1.0 | ~12,1 MB | Muros medievais de pedra fechando o perímetro e eliminando horizontes vazios |
+| `assets/hero_v4/tavern_ivy_v41.glb` | `tools/blender/upgrade_v42_assets.py` (alpha-cards botânicos naturalistas) | Original do Projeto | ~90 KB | Trepadeiras botânicas 3D com folhas trilobadas e flores lavanda na fachada |
+| `assets/hero_v4/stone_wall_section.glb` | `tools/blender/build_v41_environment_assets.py` + Poly Haven 2K PBR | Original / CC0 1.0 | ~12,1 MB | Muros medievais de pedra (`InstancedMesh`) fechando o perímetro |
+
+## 7. Realismo Cinematográfico e Consistência Artística `v4.2`
+| Arquivo | Origem | Licença | Tamanho Aprox. | Finalidade |
+|---|---|---|---|---|
+| `assets/textures/naturalistic_ivy_atlas.png` | Atlas RGBA `512×512` gerado pelo projeto | Original do Projeto | ~180 KB | Folhas trilobadas de hera e flores lavanda em alpha-cards naturalistas |
+| `assets/textures/armor_wear_rough.png` | Mapa de rugosidade `512×512` gerado pelo projeto | Original do Projeto | ~95 KB | Desgaste, arranhões e variação metálica na armadura escura do protagonista |
+| `assets/hero_v4/gatehouse_banner_v42.glb` | `tools/blender/upgrade_v42_assets.py` | Original do Projeto | ~45 KB | Estandartes carmesim da Ordem do Saber nas torres frontais do portão |
+| `assets/hero_v4/hay_bale_v42.glb` | `tools/blender/upgrade_v42_assets.py` | Original do Projeto | ~10 KB | Fardos de feno (`InstancedMesh`) junto à carroça medieval |
+
 
 

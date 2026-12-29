@@ -43,14 +43,14 @@ export class RendererManager {
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x2a2433);
-    this.scene.fog = new THREE.FogExp2(0x8a776d, 0.0062);
+    this.scene.background = new THREE.Color(0x52627a);
+    this.scene.fog = new THREE.FogExp2(0x9aa8bd, 0.0044);
 
     this.camera = new THREE.PerspectiveCamera(
       50,
       window.innerWidth / window.innerHeight,
       0.15,
-      320,
+      360,
     );
   }
 
@@ -78,19 +78,20 @@ export class RendererManager {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 0.94;
+    this.renderer.toneMappingExposure = 0.98;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-    // Cinematic Golden-Hour Lighting (warm low-angle sun vs. cool twilight shadows):
-    this.hemiLight = new THREE.HemisphereLight(0x7fa0d4, 0x2d231b, 0.48);
+    // v4.2 Cinematic Late-Afternoon Golden-Hour Lighting:
+    // Warm sun from upper-left/south-west illuminates Tavern facade, cobblestones, Citadel & snowy peaks!
+    this.hemiLight = new THREE.HemisphereLight(0x9bb8e0, 0x3b3229, 0.62);
     this.scene.add(this.hemiLight);
 
-    this.sunLight = new THREE.DirectionalLight(0xff9e44, 3.85);
-    this.sunLight.position.set(-38, 15.5, -16);
+    this.sunLight = new THREE.DirectionalLight(0xffa954, 3.5);
+    this.sunLight.position.set(-40, 19.0, 22);
     this.sunLight.castShadow = true;
     this.sunLight.shadow.mapSize.set(2048, 2048);
     this.sunLight.shadow.camera.near = 2;
-    this.sunLight.shadow.camera.far = 115;
+    this.sunLight.shadow.camera.far = 125;
     const d = 28;
     this.sunLight.shadow.camera.left = -d;
     this.sunLight.shadow.camera.right = d;
@@ -101,17 +102,17 @@ export class RendererManager {
     this.scene.add(this.sunLight);
     this.scene.add(this.sunLight.target);
 
-    // Cool twilight atmospheric bounce from opposite right side for rich warm/cool contrast
-    this.rimFillLight = new THREE.DirectionalLight(0x557dbd, 0.68);
-    this.rimFillLight.position.set(28, 11, 22);
+    // Cool sky bounce from opposite right side for rich warm-sun / cool-shadow contrast
+    this.rimFillLight = new THREE.DirectionalLight(0x7ca1d6, 0.58);
+    this.rimFillLight.position.set(30, 14, -18);
     this.scene.add(this.rimFillLight);
 
     // 4. Afterlight Spherical Harmonics LightProbe for coherent character lighting
     const sh = new THREE.SphericalHarmonics3();
-    sh.coefficients[0].set(0.36, 0.30, 0.27); // DC ambient
-    sh.coefficients[1].set(0.04, 0.09, 0.17); // cool blue twilight zenith
-    sh.coefficients[2].set(0.22, 0.11, 0.04); // warm golden sunset horizon
-    this.lightProbe = new THREE.LightProbe(sh, 0.62);
+    sh.coefficients[0].set(0.42, 0.37, 0.34); // Balanced DC ambient
+    sh.coefficients[1].set(0.06, 0.11, 0.19); // Cool blue twilight zenith
+    sh.coefficients[2].set(0.24, 0.13, 0.05); // Warm golden sunset horizon
+    this.lightProbe = new THREE.LightProbe(sh, 0.68);
     this.scene.add(this.lightProbe);
 
     // 5. Load CC0 Golden-Hour Sunset HDRI (kloppenheim_06_puresky) for realistic PBR IBL
@@ -131,9 +132,9 @@ export class RendererManager {
           const envRT = pmrem.fromEquirectangular(hdrTex);
           this.scene.environment = envRT.texture;
           this.scene.background = envRT.texture;
-          this.scene.backgroundBlurriness = 0.03;
-          this.scene.backgroundIntensity = 0.84;
-          this.scene.environmentIntensity = 0.56;
+          this.scene.backgroundBlurriness = 0.02;
+          this.scene.backgroundIntensity = 0.92;
+          this.scene.environmentIntensity = 0.62;
           hdrTex.dispose();
           pmrem.dispose();
           resolve();
