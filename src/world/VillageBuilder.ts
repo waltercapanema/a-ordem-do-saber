@@ -236,18 +236,21 @@ export class VillageBuilder {
     puddleOverlay.position.set(2.05, 0.062, 6.2);
     this.group.add(puddleOverlay);
 
-    // 3. Geological Snowy Alpine Mountains (crisp sunlit snowfields + rocky normal relief + luminous sky scatter)
-    const alpineStoneMat = materials.getPBRMaterial('stone_wall', 16, 16, {
-      roughness: 0.86,
+    // 3. Geological Snowy Alpine Mountains (height-mapped snowfields + granite crags + cool aerial perspective!)
+    const alpineTex = new THREE.TextureLoader().load('/assets/textures/alpine_snow_rock.png');
+    alpineTex.colorSpace = THREE.SRGBColorSpace;
+    alpineTex.flipY = false;
+    alpineTex.wrapS = THREE.RepeatWrapping;
+    alpineTex.wrapT = THREE.ClampToEdgeWrapping;
+    const alpineStoneMat = new THREE.MeshStandardMaterial({
+      map: alpineTex,
+      roughness: 0.88,
+      metalness: 0.02,
       color: 0xffffff,
-      normalScale: 1.7,
+      emissive: new THREE.Color(0x526a8a),
+      emissiveIntensity: 0.26,
+      side: THREE.DoubleSide,
     });
-    alpineStoneMat.map = null;
-    alpineStoneMat.vertexColors = true;
-    alpineStoneMat.emissive = new THREE.Color(0x5a6e8a);
-    alpineStoneMat.emissiveIntensity = 0.42;
-    alpineStoneMat.side = THREE.DoubleSide;
-    alpineStoneMat.needsUpdate = true;
     alpineVista.scene.traverse((o) => {
       if (o instanceof THREE.Mesh) {
         o.material = alpineStoneMat;
@@ -255,8 +258,8 @@ export class VillageBuilder {
     });
     this.group.add(alpineVista.scene);
 
-    // Deeply grounded Multi-Tower Citadel Castle seated proudly on the alpine crest (zero clipping!)
-    castle.scene.position.set(11.0, 21.5, -56.0);
+    // Deeply grounded Multi-Tower Citadel Castle seated on EXACT z=16.5m rocky mountain plateau (ZERO floating, ZERO buried!)
+    castle.scene.position.set(11.0, 16.5, -58.0);
     castle.scene.rotation.y = -0.26;
     castle.scene.scale.setScalar(0.76);
     this.group.add(castle.scene);
@@ -308,22 +311,21 @@ export class VillageBuilder {
     );
     if (wallInst) this.group.add(wallInst);
 
-    // Flanking Poly Haven Pines (strictly outside central corridor, placed in foliageGroup for A/B tests)
-    const pinePlacements: [number, number, number, number][] = [
-      [-17.5, -19.5, 1.0, 0.2], [17.5, -19.5, 1.0, 1.4],
-      [-21.5, -29.0, 1.15, 2.1], [21.5, -29.0, 1.15, 0.8],
-      [-16.0, -37.0, 1.25, 3.0], [16.5, -37.0, 1.25, 1.1],
-      [-19.5, 4.0, 1.1, 2.4], [19.5, 3.0, 1.1, 1.8],
-      [-18.0, 17.0, 1.1, 0.9], [18.0, 17.0, 1.1, 2.7],
-      [-12.5, 26.0, 1.15, 1.5], [12.5, 26.0, 1.15, 3.2],
+    // Instanced Lush Poly Haven Photogrammetry Treeline (hero_tree_ph.glb — dense foliage, ZERO bare twigs!)
+    void heroPine;
+    const treelinePlacements: [number, number, number, number][] = [
+      [-14.5, -19.5, 2.25, 0.2], [14.5, -19.5, 2.25, 1.4],
+      [-19.5, -26.5, 2.55, 2.1], [19.5, -26.5, 2.55, 0.8],
+      [-12.0, -31.0, 2.65, 3.0], [13.5, -31.0, 2.65, 1.1],
+      [-18.0, 4.5, 2.10, 2.4],   [15.8, 8.8, 2.15, 0.6],
+      [-15.5, 17.5, 2.10, 0.9],  [16.5, 16.0, 2.20, 2.7],
     ];
-    for (const [px, pz, ps, pry] of pinePlacements) {
-      const p = heroPine.scene.clone(true);
-      p.position.set(px, 0, pz);
-      p.rotation.y = pry;
-      p.scale.setScalar(ps);
-      this.foliageGroup.add(p);
-    }
+    const pineInst = buildInstancedFromGLB(
+      heroTree.scene,
+      treelinePlacements.map(([px, pz, ps, pry]) => ({ pos: [px, 0, pz] as [number, number, number], rotY: pry, scale: ps })),
+      false,
+    );
+    if (pineInst) this.foliageGroup.add(pineInst);
 
     // Scatter Poly Haven purple medieval flowers around Tavern base, curbs, and left house
     const flowerCoords: [number, number, number][] = [
@@ -338,7 +340,7 @@ export class VillageBuilder {
       this.foliageGroup.add(fl);
     }
 
-    // 4. HERO ARCHITECTURE — Right Foreground: TAVERNA DO SABER (with natural weathered tone)
+    // 4. HERO ARCHITECTURE — Right Foreground: TAVERNA DO SABER + Supporting Side House closing right horizon
     const tavernObj = tavern.scene;
     tavernObj.position.set(8.6, 0, 4.2);
     tavernObj.rotation.y = -Math.PI * 0.5;
@@ -346,17 +348,53 @@ export class VillageBuilder {
     this.physics.addStaticBox({ x: 8.6, y: 4.5, z: 4.2, hx: 3.6, hy: 4.5, hz: 4.1 });
     this.addTavernSignboard();
 
-    // Welcoming NPC Mestre Aldric (re-shaded to match realistic weathered medieval palette)
+    // Supporting right-flank medieval house closing off the empty ground visible in shot 04
+    const hRightClose = house1.scene.clone(true);
+    hRightClose.position.set(16.8, 0, 13.0);
+    hRightClose.rotation.y = -Math.PI * 0.68;
+    this.group.add(hRightClose);
+
+    // Realistic Sculpted 1:7.5 Human NPC Mestre Aldric (weathered medieval tones + grounded contact shadow)
     const aldricObj = aldricExt.scene;
     aldricObj.traverse((o) => {
       if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial) {
-        o.material.color.setHex(0xc4b8a8);
-        o.material.roughness = 0.84;
+        o.material.color.setHex(0xbcb0a0);
+        o.material.roughness = 0.86;
       }
     });
     aldricObj.position.set(4.5, 0.02, 4.6);
     aldricObj.rotation.y = -Math.PI * 0.55;
     this.group.add(aldricObj);
+
+    // Grounded soft AO contact shadows under NPC, cart, barrels & bucket
+    const cCanv = document.createElement('canvas');
+    cCanv.width = 64;
+    cCanv.height = 64;
+    const cCtx = cCanv.getContext('2d')!;
+    const cGrad = cCtx.createRadialGradient(32, 32, 4, 32, 32, 30);
+    cGrad.addColorStop(0, 'rgba(10, 10, 14, 0.62)');
+    cGrad.addColorStop(0.6, 'rgba(10, 10, 14, 0.24)');
+    cGrad.addColorStop(1, 'rgba(10, 10, 14, 0)');
+    cCtx.fillStyle = cGrad;
+    cCtx.fillRect(0, 0, 64, 64);
+    const contactMat = new THREE.MeshBasicMaterial({
+      map: new THREE.CanvasTexture(cCanv),
+      transparent: true,
+      depthWrite: false,
+    });
+    const contactSpots: [number, number, number][] = [
+      [4.5, 4.6, 1.25],   // Mestre Aldric
+      [-5.3, 9.5, 2.6],   // Wooden Cart
+      [4.8, 7.6, 1.1],    // Tavern Barrels
+      [5.3, 8.5, 1.05],
+      [4.5, 6.8, 0.75],   // Wooden Bucket
+    ];
+    for (const [cx, cz, cr] of contactSpots) {
+      const sh = new THREE.Mesh(new THREE.PlaneGeometry(cr, cr), contactMat);
+      sh.rotation.x = -Math.PI / 2;
+      sh.position.set(cx, 0.045, cz);
+      this.group.add(sh);
+    }
     if (aldricExt.animations.length > 0) {
       this.exteriorAldricMixer = new THREE.AnimationMixer(aldricObj);
       const idleClip = aldricExt.animations.find((a) => a.name.toLowerCase().includes('idle')) ?? aldricExt.animations[0];

@@ -31,7 +31,7 @@ export class TavernInterior {
     atmosphere?: { addLanternHalo: (pos: THREE.Vector3, interior?: boolean, scale?: number) => void },
   ): Promise<void> {
     const stoneMat = materials.getPBRMaterial('stone_wall', 3, 2, { roughness: 0.92, color: 0xb8a998 });
-    const floorMat = materials.getPBRMaterial('cobblestone', 4, 4, { roughness: 0.78, color: 0x9c8e7d });
+    const floorMat = materials.getPBRMaterial('wood_planks', 5, 5, { roughness: 0.74, color: 0x7c5536 });
     const woodMat = materials.getPBRMaterial('wood_planks', 3, 2, { roughness: 0.80, color: 0x6b472d });
     const counterMat = materials.getPBRMaterial('wood_planks', 2, 1, { roughness: 0.65, color: 0x573721 });
 
@@ -78,7 +78,7 @@ export class TavernInterior {
     rightWall.position.set(W / 2, H / 2, 0);
     this.group.add(rightWall);
 
-    // Carved Wooden Bar Counter
+    // Carved Wooden Bar Counter with vertical paneling trim
     const counter = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.12, 0.95), counterMat);
     counter.position.set(0, 0.56, -1.35);
     counter.castShadow = true;
@@ -89,41 +89,56 @@ export class TavernInterior {
     counterTop.position.set(0, 1.14, -1.35);
     this.group.add(counterTop);
 
-    // Stone Fireplace Hearth on left wall with warm glowing firelight
-    const hearth = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.6, 2.4), stoneMat);
-    hearth.position.set(-W / 2 + 0.55, 1.3, -1.0);
+    // Stone Fireplace Hearth with recessed dark firebox, wooden mantel, charred oak logs, and glowing embers
+    const hearth = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.8, 2.5), stoneMat);
+    hearth.position.set(-W / 2 + 0.55, 1.4, -1.0);
     this.group.add(hearth);
 
+    const mantel = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.16, 2.75), counterMat);
+    mantel.position.set(-W / 2 + 0.62, 1.62, -1.0);
+    this.group.add(mantel);
+
+    const firebox = new THREE.Mesh(
+      new THREE.BoxGeometry(0.32, 0.95, 1.35),
+      new THREE.MeshStandardMaterial({ color: 0x120b08, roughness: 0.98 }),
+    );
+    firebox.position.set(-W / 2 + 0.98, 0.52, -1.0);
+    this.group.add(firebox);
+
+    const logMat = new THREE.MeshStandardMaterial({ color: 0x2a180e, roughness: 0.95 });
+    for (const [lz, rx] of [[-1.18, 0.25], [-0.82, -0.25], [-1.0, 0.0]]) {
+      const log = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.95, 8), logMat);
+      log.rotation.set(Math.PI / 2 + rx, 0, 0.15);
+      log.position.set(-W / 2 + 1.08, 0.22, lz);
+      this.group.add(log);
+    }
+
     const embers = new THREE.Mesh(
-      new THREE.BoxGeometry(0.45, 0.55, 1.2),
+      new THREE.BoxGeometry(0.18, 0.18, 1.05),
       new THREE.MeshStandardMaterial({
-        color: 0xff6a1a,
-        emissive: 0xff5a12,
-        emissiveIntensity: 3.4,
-        roughness: 0.4,
+        color: 0xcc3a08,
+        emissive: 0xe6450a,
+        emissiveIntensity: 1.45,
+        roughness: 0.7,
       }),
     );
-    embers.position.set(-W / 2 + 0.95, 0.45, -1.0);
+    embers.position.set(-W / 2 + 1.08, 0.14, -1.0);
     this.group.add(embers);
 
-    // Ordem do Saber Banner behind Mestre Aldric
+    // Authentic Crimson & Gold Ordem do Saber Heraldic Tapestry behind Mestre Aldric
+    const tapestryTex = new THREE.TextureLoader().load('/assets/textures/ordem_crimson_cloak_emblem.png');
+    tapestryTex.colorSpace = THREE.SRGBColorSpace;
     const banner = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.3, 2.4),
-      new THREE.MeshStandardMaterial({ color: 0x0c1b2e, roughness: 0.88 }),
+      new THREE.PlaneGeometry(1.45, 2.25),
+      new THREE.MeshStandardMaterial({ map: tapestryTex, roughness: 0.86, side: THREE.DoubleSide }),
     );
-    banner.position.set(0, 2.75, -D / 2 + 0.06);
+    banner.position.set(0, 2.75, -D / 2 + 0.08);
     this.group.add(banner);
 
-    const crest = new THREE.Mesh(
-      new THREE.RingGeometry(0.24, 0.34, 6),
-      new THREE.MeshStandardMaterial({
-        color: 0x06b2b2,
-        emissive: 0x06b2b2,
-        emissiveIntensity: 1.5,
-      }),
-    );
-    crest.position.set(0, 2.85, -D / 2 + 0.09);
-    this.group.add(crest);
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.68, 8), counterMat);
+    rod.rotation.z = Math.PI / 2;
+    rod.position.set(0, 3.88, -D / 2 + 0.09);
+    this.group.add(rod);
 
     // Load real Poly Haven CC0 Interior Props + Rigged Mestre Aldric
     const [table, bookshelf, books, candles, chandelier, barrel, aldric] = await Promise.all([
@@ -136,15 +151,21 @@ export class TavernInterior {
       assetLoader.load('/assets/characters/mestre_aldric.glb', true),
     ]);
 
-    // Bookshelves flanking the back wall
+    // Populated Bookshelves flanking the back wall (with real legal codices on shelves!)
     for (const x of [-3.4, 3.4]) {
       const bs = bookshelf.scene.clone(true);
       bs.position.set(x, 0, -D / 2 + 0.55);
       bs.scale.setScalar(1.25);
       this.group.add(bs);
+      for (const sy of [0.62, 1.18, 1.74]) {
+        const sb = books.scene.clone(true);
+        sb.position.set(x, sy, -D / 2 + 0.58);
+        sb.scale.setScalar(1.35);
+        this.group.add(sb);
+      }
     }
 
-    // Wooden tables & legal codices
+    // Wooden tables & legal codices (cleanly separated from brass candleholders!)
     for (const [x, z] of [
       [-3.2, 2.0],
       [3.3, 1.8],
@@ -155,25 +176,25 @@ export class TavernInterior {
       this.group.add(tb);
 
       const bk = books.scene.clone(true);
-      bk.position.set(x - 0.2, 0.80, z);
-      bk.scale.setScalar(1.2);
+      bk.position.set(x - 0.45, 0.80, z - 0.15);
+      bk.scale.setScalar(1.15);
       this.group.add(bk);
 
       const cd = candles.scene.clone(true);
-      cd.position.set(x + 0.3, 0.80, z);
-      cd.scale.setScalar(1.25);
+      cd.position.set(x + 0.42, 0.80, z + 0.12);
+      cd.scale.setScalar(1.15);
       this.group.add(cd);
     }
 
     // Legal codices & candleholder on the main counter
     const counterBooks = books.scene.clone(true);
-    counterBooks.position.set(1.2, 1.19, -1.25);
-    counterBooks.scale.setScalar(1.3);
+    counterBooks.position.set(1.35, 1.19, -1.25);
+    counterBooks.scale.setScalar(1.25);
     this.group.add(counterBooks);
 
     const counterCandles = candles.scene.clone(true);
-    counterCandles.position.set(-1.3, 1.19, -1.25);
-    counterCandles.scale.setScalar(1.25);
+    counterCandles.position.set(-1.35, 1.19, -1.25);
+    counterCandles.scale.setScalar(1.20);
     this.group.add(counterCandles);
 
     // Overhead Chandelier

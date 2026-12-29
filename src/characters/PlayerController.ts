@@ -82,8 +82,6 @@ export class PlayerController {
   private leftFootBone: THREE.Object3D | null = null;
   private rightFootBone: THREE.Object3D | null = null;
   private hipsBone: THREE.Object3D | null = null;
-  private capeBones: THREE.Object3D[] = [];
-  private capeTime = 0;
 
   public async init(initialSwordId: string): Promise<void> {
     const loaded = await this.assetLoader.load('/assets/characters/guerreiro_ordem.glb', true);
@@ -120,25 +118,30 @@ export class PlayerController {
       if (!this.actions.has(mapped)) this.actions.set(mapped, action);
     }
 
-    this.capeBones = [];
+    const wearTex = new THREE.TextureLoader().load('/assets/textures/armor_wear_rough.png');
+    wearTex.wrapS = wearTex.wrapT = THREE.RepeatWrapping;
+    wearTex.repeat.set(3, 3);
+
     loaded.scene.traverse((obj) => {
       const clean = obj.name.replace(/[:_\s]/g, '').toLowerCase();
-      if (clean.includes('ordemcrimsoncloak') || clean.includes('guerreiroordem')) {
+      if (clean.includes('ordemplatearmor') || clean.includes('guerreiroordem')) {
         this.hasIntegratedWeapons = true;
       }
-      if (obj instanceof THREE.Mesh && !clean.includes('ordemcrimsoncloak')) {
-        const wearTex = new THREE.TextureLoader().load('/assets/textures/armor_wear_rough.png');
-        wearTex.wrapS = wearTex.wrapT = THREE.RepeatWrapping;
-        wearTex.repeat.set(3, 3);
+      if (obj instanceof THREE.Mesh) {
         const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
         for (const m of mats) {
           if (m instanceof THREE.MeshStandardMaterial) {
-            m.color.setHex(0x525864); // Weathered dark blackened-steel armor
-            m.metalness = 0.76;
-            m.roughness = 0.58;
-            m.roughnessMap = wearTex;
-            m.envMapIntensity = 0.85;
-            m.needsUpdate = true;
+            const mName = (m.name || '').toLowerCase();
+            // Keep sculpted leather, gold rivets, and Golden Scales emblem plates intact;
+            // darken base chainmail/knight surcoat into weathered blackened steel
+            if (!mName.includes('ordem') && !mName.includes('leather') && !mName.includes('darksteel') && !mName.includes('steeltrim')) {
+              m.color.setHex(0x424752);
+              m.metalness = 0.78;
+              m.roughness = 0.56;
+              m.roughnessMap = wearTex;
+              m.envMapIntensity = 0.88;
+              m.needsUpdate = true;
+            }
           }
         }
       }
@@ -152,11 +155,7 @@ export class PlayerController {
       if (clean === 'mixamorigleftfoot' || clean === 'footl') this.leftFootBone = obj;
       if (clean === 'mixamorigrightfoot' || clean === 'footr') this.rightFootBone = obj;
       if (clean === 'mixamorighips' || clean === 'hips') this.hipsBone = obj;
-      if (clean === 'cape01' || clean === 'cape02' || clean === 'cape03') {
-        this.capeBones.push(obj);
-      }
     });
-    this.capeBones.sort((a, b) => a.name.localeCompare(b.name));
 
     // Soft grounded contact shadow decal beneath warrior's feet
     const c = document.createElement('canvas');
@@ -467,20 +466,10 @@ export class PlayerController {
       this.playAnim('Idle', 0.18);
     }
 
-    this.applySecondaryCapeAndFootIK(dt, actualSpeed);
+    this.applyFootIK();
   }
 
-  private applySecondaryCapeAndFootIK(dt: number, moveSpeed: number): void {
-    this.capeTime += dt;
-    // Secondary cape cloth dynamics layered cleanly over skeletal animation
-    const wind = Math.sin(this.capeTime * 2.4) * 0.05 + Math.sin(this.capeTime * 5.1) * 0.02;
-    const speedBillow = THREE.MathUtils.clamp(moveSpeed * 0.045, 0, 0.36);
-    this.capeBones.forEach((b, idx) => {
-      const weight = 0.55 + idx * 0.35;
-      b.rotation.x += (speedBillow + wind) * weight * 0.35;
-      b.rotation.z += Math.cos(this.capeTime * 1.9 + idx * 0.9) * 0.03 * weight;
-    });
-
+  private applyFootIK(): void {
     // Active Foot IK ground-clamping: keep feet from sinking below cobblestone surface (y=0)
     if (this.physics.isGrounded && this.leftFootBone && this.rightFootBone && this.hipsBone) {
       const wl = new THREE.Vector3();
@@ -498,7 +487,7 @@ export class PlayerController {
     handGripOffsetCm: number;
     leftFootY: number;
     rightFootY: number;
-    capeBonesCount: number;
+    capeRemoved: boolean;
     boneCount: number;
   } {
     this.root.updateMatrixWorld(true);
@@ -522,7 +511,7 @@ export class PlayerController {
       handGripOffsetCm,
       leftFootY: Number(wl.y.toFixed(3)),
       rightFootY: Number(wr.y.toFixed(3)),
-      capeBonesCount: this.capeBones.length,
+      capeRemoved: true,
       boneCount,
     };
   }
