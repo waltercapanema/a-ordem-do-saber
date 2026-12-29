@@ -95,7 +95,7 @@ export class VillageBuilder {
     outerGround.receiveShadow = true;
     this.group.add(outerGround);
 
-    // Load all real CC0 hero GLBs in parallel
+    // Load all real CC0 & sculpted v4.1 hero GLBs in parallel
     const [
       cobbleStreet,
       alpineVista,
@@ -106,6 +106,9 @@ export class VillageBuilder {
       gatehouse,
       cart,
       heroTree,
+      heroPine,
+      tavernIvy,
+      stoneWall,
       aldricExt,
       barrelOpt,
       lanternOpt,
@@ -113,16 +116,20 @@ export class VillageBuilder {
       phRocks,
       phGrass,
       phFern,
+      phFlowers,
     ] = await Promise.all([
       assetLoader.load('/assets/hero_v4/cobble_street_3d.glb', false),
       assetLoader.load('/assets/hero_v4/alpine_vista.glb', false),
-      assetLoader.load('/assets/buildings/hilltop_castle.glb', true),
+      assetLoader.load('/assets/hero_v4/citadel_castle_v41.glb', false),
       assetLoader.load('/assets/hero_v4/tavern_ready.glb', false),
       assetLoader.load('/assets/hero_v4/house1_ready.glb', false),
       assetLoader.load('/assets/hero_v4/house2_ready.glb', false),
       assetLoader.load('/assets/hero_v4/gatehouse_ready.glb', false),
       assetLoader.load('/assets/hero_v4/cart_ready.glb', false),
       assetLoader.load('/assets/hero_v4/hero_tree_ph.glb', false),
+      assetLoader.load('/assets/hero_v4/hero_pine_ph.glb', false),
+      assetLoader.load('/assets/hero_v4/tavern_ivy_v41.glb', false),
+      assetLoader.load('/assets/hero_v4/stone_wall_section.glb', false),
       assetLoader.load('/assets/characters/mestre_aldric.glb', false),
       assetLoader.load('/assets/environments/optimized/barrel_opt.glb', false),
       assetLoader.load('/assets/environments/optimized/lantern_opt.glb', false),
@@ -130,14 +137,16 @@ export class VillageBuilder {
       assetLoader.load('/assets/hero_v4/ph_rocks/rock_moss_set_01_1k.gltf', false),
       assetLoader.load('/assets/hero_v4/ph_grass/grass_medium_01_1k.gltf', false),
       assetLoader.load('/assets/hero_v4/ph_fern/fern_02_1k.gltf', false),
+      assetLoader.load('/assets/hero_v4/ph_flowers/flower_heliophila_1k.gltf', false),
     ]);
 
-    // Apply chunky, weathered wet 2K Poly Haven Cobblestone PBR to the 3D-displaced street mesh
+    // Apply matte, worn, dirt-varied 2K Poly Haven Cobblestone PBR (eliminating excessive specular sheen)
     const cobbleMat = materials.getPBRMaterial('cobblestone', 0.72, 0.72, {
-      roughness: 0.44,
-      color: 0x8f867b,
-      normalScale: 2.1,
+      roughness: 0.84,
+      color: 0x797168,
+      normalScale: 2.35,
     });
+    cobbleMat.envMapIntensity = 0.42;
     cobbleStreet.scene.traverse((o) => {
       if (o instanceof THREE.Mesh) {
         o.material = cobbleMat;
@@ -147,15 +156,30 @@ export class VillageBuilder {
     cobbleStreet.scene.position.set(0, 0, -2);
     this.group.add(cobbleStreet.scene);
 
-    // 2. Organic Elongated Wet Reflective Puddle along right curb reflecting warm Tavern lanterns
+    // 2. Organic Damp Rainwater Puddle (roughness & ripple modulated — NO harsh flat mirror!)
     const puddleAlpha = materials.createPuddleAlphaMap();
+    // Subtle dark wet-cobble transition ring around the puddle
+    const dampRingMat = new THREE.MeshStandardMaterial({
+      color: 0x26211c,
+      roughness: 0.36,
+      metalness: 0.08,
+      alphaMap: puddleAlpha,
+      transparent: true,
+      opacity: 0.52,
+      depthWrite: false,
+    });
+    const dampRing = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 13.0), dampRingMat);
+    dampRing.rotation.x = -Math.PI / 2;
+    dampRing.position.set(2.05, 0.052, 6.2);
+    this.group.add(dampRing);
+
     const heroPuddleGeo = new THREE.CircleGeometry(1.0, 32);
-    heroPuddleGeo.scale(1.45, 5.4, 1.0);
+    heroPuddleGeo.scale(1.15, 4.6, 1.0);
     this.heroReflector = new Reflector(heroPuddleGeo, {
       clipBias: 0.003,
       textureWidth: 512,
       textureHeight: 512,
-      color: 0x706c64,
+      color: 0x3b3630, // Attenuated dark rainwater reflection (not a crisp 100% mirror)
     });
     this.heroReflector.rotation.x = -Math.PI / 2;
     this.heroReflector.position.set(2.05, 0.058, 6.2);
@@ -163,26 +187,26 @@ export class VillageBuilder {
 
     const rippleNor = this.createWaterRippleNormalMap();
     this.wetPuddleMat = new THREE.MeshStandardMaterial({
-      color: 0x262b32,
-      roughness: 0.05,
-      metalness: 0.82,
+      color: 0x2c2822,
+      roughness: 0.22,
+      metalness: 0.25,
       normalMap: rippleNor,
-      normalScale: new THREE.Vector2(0.14, 0.14),
+      normalScale: new THREE.Vector2(0.45, 0.45),
       alphaMap: puddleAlpha,
       transparent: true,
-      opacity: 0.74,
+      opacity: 0.68,
       depthWrite: false,
     });
-    const puddleOverlay = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 12.2), this.wetPuddleMat);
+    const puddleOverlay = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 11.4), this.wetPuddleMat);
     puddleOverlay.rotation.x = -Math.PI / 2;
-    puddleOverlay.position.set(2.05, 0.062, 6.2);
+    puddleOverlay.position.set(2.05, 0.063, 6.2);
     this.group.add(puddleOverlay);
 
-    // 3. Detailed Snowy Alpine Mountain Vista + Hilltop Medieval Castle seated visibly on ridge
-    const alpineStoneMat = materials.getPBRMaterial('stone_wall', 14, 6, {
-      roughness: 0.92,
+    // 3. 360° Ridged Snowy Alpine Mountains + Detailed Multi-Tower Medieval Citadel Castle
+    const alpineStoneMat = materials.getPBRMaterial('stone_wall', 18, 18, {
+      roughness: 0.94,
       color: 0xffffff,
-      normalScale: 2.2,
+      normalScale: 2.0,
     });
     alpineStoneMat.vertexColors = true;
     alpineStoneMat.side = THREE.DoubleSide;
@@ -191,13 +215,69 @@ export class VillageBuilder {
         o.material = alpineStoneMat;
       }
     });
-    alpineVista.scene.scale.set(1.0, 0.58, 1.0);
     this.group.add(alpineVista.scene);
 
-    castle.scene.position.set(11.0, 17.5, -72.0);
-    castle.scene.rotation.y = -0.22;
-    castle.scene.scale.setScalar(0.95);
+    castle.scene.position.set(11.0, 20.5, -70.0);
+    castle.scene.rotation.y = -0.25;
+    castle.scene.scale.setScalar(1.05);
     this.group.add(castle.scene);
+
+    // Climbing Ivy & Violet Blossoms on Taverna do Saber corner + left house facade
+    const ivyTavern = tavernIvy.scene;
+    ivyTavern.position.set(4.95, 0.05, 1.5);
+    ivyTavern.rotation.y = -Math.PI * 0.5;
+    this.group.add(ivyTavern);
+    const ivyTavernRight = tavernIvy.scene.clone(true);
+    ivyTavernRight.position.set(4.95, 0.05, 7.6);
+    ivyTavernRight.rotation.y = -Math.PI * 0.5;
+    ivyTavernRight.scale.set(0.85, 0.9, 0.85);
+    this.group.add(ivyTavernRight);
+    const ivyLeftHouse = tavernIvy.scene.clone(true);
+    ivyLeftHouse.position.set(-5.35, 0.1, 7.4);
+    ivyLeftHouse.rotation.y = Math.PI * 0.5;
+    ivyLeftHouse.scale.set(0.9, 0.88, 0.9);
+    this.group.add(ivyLeftHouse);
+
+    // Dense Poly Haven Pines strictly flanking the village & foothills (NEVER blocking central street or Gatehouse!)
+    const pinePlacements: [number, number, number, number][] = [
+      [-16.5, -19.0, 1.05, 0.2], [16.5, -19.0, 1.05, 1.4],
+      [-21.0, -29.0, 1.2, 2.1],  [21.0, -29.0, 1.2, 0.8],
+      [-15.5, -36.0, 1.3, 3.0],  [15.5, -36.0, 1.3, 1.1],
+      [-19.5, 4.0, 1.15, 2.4],   [19.5, 3.0, 1.15, 1.8],
+      [-18.0, 17.0, 1.15, 0.9],  [18.0, 17.0, 1.15, 2.7],
+      [-12.0, 26.0, 1.2, 1.5],   [12.0, 26.0, 1.2, 3.2],
+    ];
+    for (const [px, pz, ps, pry] of pinePlacements) {
+      const p = heroPine.scene.clone(true);
+      p.position.set(px, 0, pz);
+      p.rotation.y = pry;
+      p.scale.setScalar(ps);
+      this.group.add(p);
+    }
+
+    const wallPlacements: [number, number, number][] = [
+      [14.5, 10.5, 0.2], [19.5, 13.5, 0.5], [-14.5, 10.5, -0.2], [-19.5, 13.5, -0.5],
+      [14.2, -14.5, -0.1], [-14.2, -14.5, 0.1], [9.5, -22.2, 0], [-9.5, -22.2, 0],
+    ];
+    for (const [wx, wz, wry] of wallPlacements) {
+      const w = stoneWall.scene.clone(true);
+      w.position.set(wx, 0, wz);
+      w.rotation.y = wry;
+      this.group.add(w);
+    }
+
+    // Scatter Poly Haven purple medieval flowers around Tavern base, curbs, and left house
+    const flowerCoords: [number, number, number][] = [
+      [5.1, 2.1, 1.6], [5.1, 6.2, 1.5], [5.3, 8.8, 1.7],
+      [-5.5, 8.2, 1.6], [-5.5, 2.4, 1.5], [-5.8, -3.0, 1.6],
+    ];
+    for (const [fx, fz, fs] of flowerCoords) {
+      const fl = phFlowers.scene.clone(true);
+      fl.position.set(fx, 0.02, fz);
+      fl.rotation.y = fx + fz;
+      fl.scale.setScalar(fs);
+      this.group.add(fl);
+    }
 
     // 4. HERO ARCHITECTURE — Right Foreground: TAVERNA DO SABER
     const tavernObj = tavern.scene;

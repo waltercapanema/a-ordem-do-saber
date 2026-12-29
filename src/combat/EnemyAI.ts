@@ -81,14 +81,16 @@ export class EnemyAI {
 
     let handR: THREE.Object3D | null = null;
     let isMixamo = false;
+    let hasIntegratedSword = false;
     loaded.scene.traverse((o) => {
       const clean = o.name.replace(/[:_\s]/g, '').toLowerCase();
+      if (clean.includes('sentinelainimigo')) hasIntegratedSword = true;
       if (clean === 'mixamorigrighthand' || clean === 'handr') {
         handR = o;
         if (clean.startsWith('mixamorig')) isMixamo = true;
       }
     });
-    if (handR) {
+    if (handR && !hasIntegratedSword) {
       if (isMixamo) {
         sword.scene.scale.setScalar(100);
         sword.scene.position.set(0, 1.1, 0.4);

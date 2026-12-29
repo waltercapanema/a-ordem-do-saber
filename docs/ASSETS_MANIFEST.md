@@ -75,5 +75,18 @@ Todos os modelos abaixo substituíram os assets procedurais e o manequim Xbot em
 | `assets/hero_v4/ph_fern/fern_02_1k.gltf` | Poly Haven (`fern_02`) | CC0 1.0 | ~183 KB | Samambaias fotogramétricas |
 | `assets/hero_v4/ph_bucket/wooden_bucket_01_1k.gltf` | Poly Haven (`wooden_bucket_01`) | CC0 1.0 | ~162 KB | Balde medieval de madeira junto à taverna |
 | `assets/hero_v4/cobble_street_3d.glb` | `tools/blender/prepare_hero_slice_v4.py` + Poly Haven 2K PBR | Original / CC0 1.0 | ~253 KB | Malha 3D deslocada de paralelepípedos com abaulamento e trilhos de carroça |
-| `assets/hero_v4/alpine_vista.glb` | `tools/blender/prepare_hero_slice_v4.py` | Original do Projeto | ~137 KB | Cordilheira alpina deslocada com gradação floresta/rocha/neve ao fundo |
+| `assets/hero_v4/alpine_vista.glb` | `tools/blender/build_v41_environment_assets.py` | Original do Projeto | ~163 KB | Cordilheira alpina 360° com ruído multifractal e colinas arborizadas envolvendo o horizonte |
+
+## 6. Refinamento Cinematográfico `v4.1` — Hero Street Slice (CC0 1.0 + Blender Rigging)
+| Arquivo | Origem | Licença | Tamanho Aprox. | Finalidade |
+|---|---|---|---|---|
+| `assets/textures/hdri_sunset.hdr` | Poly Haven (`kloppenheim_06_puresky`, 2K) | CC0 1.0 | ~4,33 MB | HDRI oficial de fim de tarde (luz quente × sombras frias) |
+| `assets/textures/ordem_crimson_cloak_emblem.png` | Gerada pelo projeto (`1024×1024`) | Original do Projeto | ~510 KB | Textura de lã carmesim com borda dourada e Brasão da Balança da Ordem do Saber |
+| `assets/characters/guerreiro_ordem.glb` | `warrior_knight.glb` (CC0) + rigging 22 ossos + capa esculpida (`build_hero_warrior_v41.py`) | CC0 1.0 / Original | ~3,61 MB | Protagonista articulado em aço escurecido, capa carmesim dinâmica (3 ossos), 11 animações |
+| `assets/hero_v4/citadel_castle_v41.glb` | `tools/blender/build_v41_environment_assets.py` + Poly Haven 2K PBR | Original / CC0 1.0 | ~21,8 MB | Cidadela medieval multi-torres com telhados cônicos, ameias, janelas iluminadas e estandartes |
+| `assets/hero_v4/hero_pine_ph.glb` | Poly Haven (`fir_sapling_medium`, tronco único centralizado e decimado em Blender) | CC0 1.0 | ~4,79 MB | Conífera alpina fotogramétrica para floresta de contorno |
+| `assets/hero_v4/ph_flowers/flower_heliophila_1k.gltf` | Poly Haven (`flower_heliophila`) | CC0 1.0 | ~3,8 MB | Flores silvestres violeta junto à Taverna do Saber e meio-fio |
+| `assets/hero_v4/tavern_ivy_v41.glb` | `tools/blender/build_v41_environment_assets.py` | Original do Projeto | ~190 KB | Trepadeiras 3D com folhas e flores violeta escalando a fachada da taverna e casas |
+| `assets/hero_v4/stone_wall_section.glb` | `tools/blender/build_v41_environment_assets.py` + Poly Haven 2K PBR | Original / CC0 1.0 | ~12,1 MB | Muros medievais de pedra fechando o perímetro e eliminando horizontes vazios |
+
 

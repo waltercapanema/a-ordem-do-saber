@@ -43,14 +43,14 @@ export class RendererManager {
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x28212e);
-    this.scene.fog = new THREE.FogExp2(0x7c5d4c, 0.0115);
+    this.scene.background = new THREE.Color(0x2a2433);
+    this.scene.fog = new THREE.FogExp2(0x8a776d, 0.0062);
 
     this.camera = new THREE.PerspectiveCamera(
       50,
       window.innerWidth / window.innerHeight,
       0.15,
-      260,
+      320,
     );
   }
 
@@ -78,44 +78,43 @@ export class RendererManager {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 0.96;
+    this.renderer.toneMappingExposure = 0.94;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-    // Golden-hour Lighting calibrated to referencias/referencia_oficial_usuario.jpg:
-    // Warm sunlit upper-left key raking across cobblestones & Tavern facade + cool atmospheric blue shadows
-    this.hemiLight = new THREE.HemisphereLight(0xffd29e, 0x364a66, 0.52);
+    // Cinematic Golden-Hour Lighting (warm low-angle sun vs. cool twilight shadows):
+    this.hemiLight = new THREE.HemisphereLight(0x7fa0d4, 0x2d231b, 0.48);
     this.scene.add(this.hemiLight);
 
-    this.sunLight = new THREE.DirectionalLight(0xffb566, 3.4);
-    this.sunLight.position.set(-34, 21, -24);
+    this.sunLight = new THREE.DirectionalLight(0xff9e44, 3.85);
+    this.sunLight.position.set(-38, 15.5, -16);
     this.sunLight.castShadow = true;
     this.sunLight.shadow.mapSize.set(2048, 2048);
     this.sunLight.shadow.camera.near = 2;
     this.sunLight.shadow.camera.far = 115;
-    const d = 38;
+    const d = 28;
     this.sunLight.shadow.camera.left = -d;
     this.sunLight.shadow.camera.right = d;
     this.sunLight.shadow.camera.top = d;
     this.sunLight.shadow.camera.bottom = -d;
-    this.sunLight.shadow.bias = -0.0004;
-    this.sunLight.shadow.normalBias = 0.025;
+    this.sunLight.shadow.bias = -0.00035;
+    this.sunLight.shadow.normalBias = 0.022;
     this.scene.add(this.sunLight);
     this.scene.add(this.sunLight.target);
 
-    // Subtle cool twilight bounce from opposite right side
-    this.rimFillLight = new THREE.DirectionalLight(0x6b8ec4, 0.55);
-    this.rimFillLight.position.set(28, 12, 24);
+    // Cool twilight atmospheric bounce from opposite right side for rich warm/cool contrast
+    this.rimFillLight = new THREE.DirectionalLight(0x557dbd, 0.68);
+    this.rimFillLight.position.set(28, 11, 22);
     this.scene.add(this.rimFillLight);
 
-    // 4. Afterlight Spherical Harmonics LightProbe for dynamic actors (warm bounce + cool sky)
+    // 4. Afterlight Spherical Harmonics LightProbe for coherent character lighting
     const sh = new THREE.SphericalHarmonics3();
-    sh.coefficients[0].set(0.38, 0.31, 0.27); // DC ambient
-    sh.coefficients[1].set(0.05, 0.08, 0.14); // cool twilight zenith
-    sh.coefficients[2].set(0.18, 0.10, 0.04); // warm sunset horizon
-    this.lightProbe = new THREE.LightProbe(sh, 0.65);
+    sh.coefficients[0].set(0.36, 0.30, 0.27); // DC ambient
+    sh.coefficients[1].set(0.04, 0.09, 0.17); // cool blue twilight zenith
+    sh.coefficients[2].set(0.22, 0.11, 0.04); // warm golden sunset horizon
+    this.lightProbe = new THREE.LightProbe(sh, 0.62);
     this.scene.add(this.lightProbe);
 
-    // 5. Load CC0 Sunset HDRI for realistic PBR reflections
+    // 5. Load CC0 Golden-Hour Sunset HDRI (kloppenheim_06_puresky) for realistic PBR IBL
     await this.loadHDRI('/assets/textures/hdri_sunset.hdr');
 
     this.setColorGradingEnabled(true);
@@ -132,9 +131,9 @@ export class RendererManager {
           const envRT = pmrem.fromEquirectangular(hdrTex);
           this.scene.environment = envRT.texture;
           this.scene.background = envRT.texture;
-          this.scene.backgroundBlurriness = 0.06;
-          this.scene.backgroundIntensity = 0.72;
-          this.scene.environmentIntensity = 0.62;
+          this.scene.backgroundBlurriness = 0.03;
+          this.scene.backgroundIntensity = 0.84;
+          this.scene.environmentIntensity = 0.56;
           hdrTex.dispose();
           pmrem.dispose();
           resolve();

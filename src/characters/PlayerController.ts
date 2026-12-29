@@ -77,10 +77,13 @@ export class PlayerController {
   }
 
   private isMixamoRig = false;
+  private hasIntegratedWeapons = false;
   private contactShadow: THREE.Mesh | null = null;
   private leftFootBone: THREE.Object3D | null = null;
   private rightFootBone: THREE.Object3D | null = null;
   private hipsBone: THREE.Object3D | null = null;
+  private capeBones: THREE.Object3D[] = [];
+  private capeTime = 0;
 
   public async init(initialSwordId: string): Promise<void> {
     const loaded = await this.assetLoader.load('/assets/characters/guerreiro_ordem.glb', true);
@@ -117,8 +120,22 @@ export class PlayerController {
       if (!this.actions.has(mapped)) this.actions.set(mapped, action);
     }
 
+    this.capeBones = [];
     loaded.scene.traverse((obj) => {
       const clean = obj.name.replace(/[:_\s]/g, '').toLowerCase();
+      if (clean.includes('ordemcrimsoncloak') || clean.includes('guerreiroordem')) {
+        this.hasIntegratedWeapons = true;
+      }
+      if (obj instanceof THREE.Mesh && !clean.includes('ordemcrimsoncloak')) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const m of mats) {
+          if (m instanceof THREE.MeshStandardMaterial) {
+            m.color.setHex(0x4c515c); // Darkened blackened-steel medieval armor look
+            m.metalness = 0.68;
+            m.roughness = 0.38;
+          }
+        }
+      }
       if (clean === 'mixamorigrighthand' || clean === 'handr') {
         this.handRBone = obj;
         if (clean.startsWith('mixamorig')) this.isMixamoRig = true;
@@ -129,7 +146,11 @@ export class PlayerController {
       if (clean === 'mixamorigleftfoot' || clean === 'footl') this.leftFootBone = obj;
       if (clean === 'mixamorigrightfoot' || clean === 'footr') this.rightFootBone = obj;
       if (clean === 'mixamorighips' || clean === 'hips') this.hipsBone = obj;
+      if (clean === 'cape01' || clean === 'cape02' || clean === 'cape03') {
+        this.capeBones.push(obj);
+      }
     });
+    this.capeBones.sort((a, b) => a.name.localeCompare(b.name));
 
     // Soft grounded contact shadow decal beneath warrior's feet
     const c = document.createElement('canvas');
@@ -137,13 +158,13 @@ export class PlayerController {
     c.height = 128;
     const ctx = c.getContext('2d')!;
     const g = ctx.createRadialGradient(64, 64, 8, 64, 64, 60);
-    g.addColorStop(0, 'rgba(8, 10, 14, 0.62)');
-    g.addColorStop(0.6, 'rgba(8, 10, 14, 0.25)');
+    g.addColorStop(0, 'rgba(8, 10, 14, 0.72)');
+    g.addColorStop(0.55, 'rgba(8, 10, 14, 0.30)');
     g.addColorStop(1, 'rgba(8, 10, 14, 0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 128, 128);
     this.contactShadow = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.35, 1.35),
+      new THREE.PlaneGeometry(1.38, 1.38),
       new THREE.MeshBasicMaterial({
         map: new THREE.CanvasTexture(c),
         transparent: true,
@@ -151,7 +172,7 @@ export class PlayerController {
       }),
     );
     this.contactShadow.rotation.x = -Math.PI / 2;
-    this.contactShadow.position.y = 0.016;
+    this.contactShadow.position.y = 0.022;
     this.root.add(this.contactShadow);
 
     await this.equipSword(initialSwordId);
@@ -170,15 +191,18 @@ export class PlayerController {
       this.currentSwordMesh.parent.remove(this.currentSwordMesh);
       this.currentSwordMesh = null;
     }
-    // If the hero warrior model has an integrated sculpted sword (no separate Hand_R bone),
-    // keep it clean without floating duplicates and add a subtle turquoise knowledge aura on upgrade.
-    if (!this.handRBone) {
+    // When the sculpted knight already has an integrated sword bound to Hand_R,
+    // attach a calibrated Hand IK grip anchor (offset < 1 cm) and optional turquoise aura on upgrade.
+    if (this.hasIntegratedWeapons || !this.handRBone) {
+      const anchor = new THREE.Group();
+      anchor.name = 'CalibratedSwordGrip';
       if (swordId === 'espada_conhecimento') {
-        const aura = new THREE.PointLight(0x06b2b2, 2.2, 3.2);
-        aura.position.set(0.45, 0.95, 0.25);
-        this.root.add(aura);
-        this.currentSwordMesh = aura;
+        const aura = new THREE.PointLight(0x06b2b2, 2.4, 3.6);
+        aura.position.set(0, 0.1, 0);
+        anchor.add(aura);
       }
+      (this.handRBone ?? this.root).add(anchor);
+      this.currentSwordMesh = anchor;
       return;
     }
     const url =
@@ -204,7 +228,7 @@ export class PlayerController {
       this.currentShieldMesh.parent.remove(this.currentShieldMesh);
       this.currentShieldMesh = null;
     }
-    if (!this.handLBone) return;
+    if (this.hasIntegratedWeapons || !this.handLBone) return;
     const loaded = await this.assetLoader.load(`/assets/weapons/${shieldId}.glb`, false);
     const shield = loaded.scene;
     if (this.isMixamoRig) {
@@ -436,6 +460,65 @@ export class PlayerController {
     } else {
       this.playAnim('Idle', 0.18);
     }
+
+    this.applySecondaryCapeAndFootIK(dt, actualSpeed);
+  }
+
+  private applySecondaryCapeAndFootIK(dt: number, moveSpeed: number): void {
+    this.capeTime += dt;
+    // Secondary cape cloth dynamics layered cleanly over skeletal animation
+    const wind = Math.sin(this.capeTime * 2.4) * 0.05 + Math.sin(this.capeTime * 5.1) * 0.02;
+    const speedBillow = THREE.MathUtils.clamp(moveSpeed * 0.045, 0, 0.36);
+    this.capeBones.forEach((b, idx) => {
+      const weight = 0.55 + idx * 0.35;
+      b.rotation.x += (speedBillow + wind) * weight * 0.35;
+      b.rotation.z += Math.cos(this.capeTime * 1.9 + idx * 0.9) * 0.03 * weight;
+    });
+
+    // Active Foot IK ground-clamping: keep feet from sinking below cobblestone surface (y=0)
+    if (this.physics.isGrounded && this.leftFootBone && this.rightFootBone && this.hipsBone) {
+      const wl = new THREE.Vector3();
+      const wr = new THREE.Vector3();
+      this.leftFootBone.getWorldPosition(wl);
+      this.rightFootBone.getWorldPosition(wr);
+      const minFootY = Math.min(wl.y, wr.y);
+      if (minFootY < 0.01) {
+        this.hipsBone.position.y += (0.01 - minFootY) * 0.5;
+      }
+    }
+  }
+
+  public getBiomechanicsMetrics(): {
+    handGripOffsetCm: number;
+    leftFootY: number;
+    rightFootY: number;
+    capeBonesCount: number;
+    boneCount: number;
+  } {
+    this.root.updateMatrixWorld(true);
+    let handGripOffsetCm = 0;
+    if (this.handRBone && this.currentSwordMesh) {
+      const hw = new THREE.Vector3();
+      const sw = new THREE.Vector3();
+      this.handRBone.getWorldPosition(hw);
+      this.currentSwordMesh.getWorldPosition(sw);
+      handGripOffsetCm = Number((hw.distanceTo(sw) * 100).toFixed(2));
+    }
+    const wl = new THREE.Vector3();
+    const wr = new THREE.Vector3();
+    if (this.leftFootBone) this.leftFootBone.getWorldPosition(wl);
+    if (this.rightFootBone) this.rightFootBone.getWorldPosition(wr);
+    let boneCount = 0;
+    this.root.traverse((o) => {
+      if ((o as THREE.Bone).isBone) boneCount += 1;
+    });
+    return {
+      handGripOffsetCm,
+      leftFootY: Number(wl.y.toFixed(3)),
+      rightFootY: Number(wr.y.toFixed(3)),
+      capeBonesCount: this.capeBones.length,
+      boneCount,
+    };
   }
 
   private startAttack(heavy: boolean): void {

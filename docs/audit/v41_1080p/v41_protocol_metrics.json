@@ -1,0 +1,152 @@
+{
+  "url": "http://localhost:5173",
+  "resolution": "1920x1080",
+  "consoleErrors": [],
+  "shots": {
+    "01_hero_street_1080p.png": {
+      "cam": [
+        -1.6,
+        2.25,
+        16.0
+      ],
+      "look": [
+        0.4,
+        2.2,
+        -14.0
+      ],
+      "calls": 1092,
+      "triangles": 15237502,
+      "geometries": 80,
+      "textures": 104
+    },
+    "02_warrior_back_cloak_1080p.png": {
+      "cam": [
+        -1.25,
+        1.48,
+        13.45
+      ],
+      "look": [
+        -1.3,
+        1.15,
+        11.2
+      ],
+      "calls": 1023,
+      "triangles": 14556224,
+      "geometries": 80,
+      "textures": 104
+    },
+    "03_warrior_front_1080p.png": {
+      "cam": [
+        -2.65,
+        1.38,
+        8.65
+      ],
+      "look": [
+        -1.3,
+        1.08,
+        11.2
+      ],
+      "calls": 150,
+      "triangles": 4021976,
+      "geometries": 80,
+      "textures": 104
+    },
+    "04_tavern_ivy_puddle_1080p.png": {
+      "cam": [
+        -1.5,
+        2.2,
+        10.2
+      ],
+      "look": [
+        7.2,
+        2.4,
+        4.0
+      ],
+      "calls": 651,
+      "triangles": 11077797,
+      "geometries": 80,
+      "textures": 104
+    },
+    "05_left_buildings_foliage_1080p.png": {
+      "cam": [
+        4.2,
+        2.6,
+        10.8
+      ],
+      "look": [
+        -8.2,
+        2.4,
+        -1.2
+      ],
+      "calls": 705,
+      "triangles": 11720198,
+      "geometries": 80,
+      "textures": 104
+    },
+    "06_gatehouse_citadel_1080p.png": {
+      "cam": [
+        1.4,
+        2.8,
+        -3.5
+      ],
+      "look": [
+        1.2,
+        4.2,
+        -26.0
+      ],
+      "calls": 302,
+      "triangles": 4856956,
+      "geometries": 80,
+      "textures": 104
+    },
+    "07_combat_action_1080p.png": {
+      "calls": 295,
+      "triangles": 4633028
+    }
+  },
+  "biomechanics": {
+    "Idle": {
+      "handGripOffsetCm": 0,
+      "leftFootY": 0.08,
+      "rightFootY": 0.08,
+      "capeBonesCount": 3,
+      "boneCount": 22
+    },
+    "Walk": {
+      "handGripOffsetCm": 0,
+      "leftFootY": 0.102,
+      "rightFootY": 0.156,
+      "capeBonesCount": 3,
+      "boneCount": 22
+    },
+    "Run": {
+      "handGripOffsetCm": 0,
+      "leftFootY": 0.115,
+      "rightFootY": 0.181,
+      "capeBonesCount": 3,
+      "boneCount": 22
+    },
+    "AttackLight": {
+      "handGripOffsetCm": 0,
+      "leftFootY": 0.15,
+      "rightFootY": 0.187,
+      "capeBonesCount": 3,
+      "boneCount": 22
+    },
+    "AttackHeavy": {
+      "handGripOffsetCm": 0,
+      "leftFootY": 0.122,
+      "rightFootY": 0.168,
+      "capeBonesCount": 3,
+      "boneCount": 22
+    },
+    "Block": {
+      "handGripOffsetCm": 0,
+      "leftFootY": 0.037,
+      "rightFootY": 0.087,
+      "capeBonesCount": 3,
+      "boneCount": 22
+    }
+  },
+  "video": {}
+}
