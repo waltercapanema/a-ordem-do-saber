@@ -115,8 +115,8 @@ export class RendererManager {
     this.lightProbe = new THREE.LightProbe(sh, 0.68);
     this.scene.add(this.lightProbe);
 
-    // 5. Load CC0 Golden-Hour Sunset HDRI (kloppenheim_06_puresky) for realistic PBR IBL
-    await this.loadHDRI('/assets/textures/hdri_sunset.hdr');
+    // 5. Load CC0 Golden-Hour Sunset HDRI (belfast_sunset_puresky) for realistic warm/cool PBR IBL
+    await this.loadHDRI('/assets/textures/belfast_sunset_puresky_1k.hdr');
 
     this.setColorGradingEnabled(true);
     window.addEventListener('resize', () => this.onResize());

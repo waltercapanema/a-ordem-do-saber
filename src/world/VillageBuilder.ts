@@ -146,17 +146,19 @@ export class VillageBuilder {
       phGrass,
       phFern,
       phFlowers,
+      phShrub,
+      phBush,
     ] = await Promise.all([
       assetLoader.load('/assets/hero_v4/cobble_street_3d.glb', false),
-      assetLoader.load('/assets/hero_v4/alpine_vista.glb', false),
-      assetLoader.load('/assets/hero_v4/citadel_castle_v41.glb', false),
+      assetLoader.load('/assets/v5/10_terreno_montanhoso_v5.glb', false),
+      assetLoader.load('/assets/v5/08_castelo_cidadela_v5.glb', false),
       assetLoader.load('/assets/hero_v4/tavern_ready.glb', false),
       assetLoader.load('/assets/hero_v4/house1_ready.glb', false),
       assetLoader.load('/assets/hero_v4/house2_ready.glb', false),
       assetLoader.load('/assets/hero_v4/gatehouse_ready.glb', false),
       assetLoader.load('/assets/hero_v4/cart_ready.glb', false),
       assetLoader.load('/assets/hero_v4/hero_tree_ph.glb', false),
-      assetLoader.load('/assets/hero_v4/hero_pine_ph.glb', false),
+      assetLoader.load('/assets/v5/09_pinheiro_naturalista_v5.glb', false),
       assetLoader.load('/assets/hero_v4/tavern_ivy_v41.glb', false),
       assetLoader.load('/assets/hero_v4/stone_wall_section.glb', false),
       assetLoader.load('/assets/hero_v4/gatehouse_banner_v42.glb', false),
@@ -171,6 +173,8 @@ export class VillageBuilder {
       assetLoader.load('/assets/hero_v4/ph_grass/grass_medium_01_1k.gltf', false),
       assetLoader.load('/assets/hero_v4/ph_fern/fern_02_1k.gltf', false),
       assetLoader.load('/assets/hero_v4/ph_flowers/flower_heliophila_1k.gltf', false),
+      assetLoader.load('/assets/v5_source/shrub_02/shrub_02_1k.gltf', false),
+      assetLoader.load('/assets/v5_source/wild_rooibos_bush/wild_rooibos_bush_1k.gltf', false),
     ]);
 
     // Apply matte, worn, low-sheen 2K Poly Haven Cobblestone PBR (eliminating artificial specular shine)
@@ -189,36 +193,33 @@ export class VillageBuilder {
     cobbleStreet.scene.position.set(0, 0, -2);
     this.group.add(cobbleStreet.scene);
 
-    // 2. Physically Coherent Rainwater Puddle (Dry -> Damp Transition -> Luminous Rippled Water — NO Black Hole!)
+    // 2. Physically Coherent Rainwater Puddle (Dry -> Damp Stone Halo -> Luminous Rippled Water)
     const puddleAlpha = materials.createPuddleAlphaMap();
-    // Layer A: Subtle damp cobblestone transition halo around puddle
     const dampRingMat = new THREE.MeshStandardMaterial({
-      color: 0x5c534a,
-      roughness: 0.34,
-      metalness: 0.05,
+      color: 0x3b332c,
+      roughness: 0.28,
+      metalness: 0.06,
       alphaMap: puddleAlpha,
       transparent: true,
-      opacity: 0.34,
+      opacity: 0.48,
       depthWrite: false,
     });
-    const dampRing = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 12.2), dampRingMat);
+    const dampRing = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 12.8), dampRingMat);
     dampRing.rotation.x = -Math.PI / 2;
     dampRing.position.set(2.05, 0.052, 6.2);
     this.group.add(dampRing);
 
-    // Layer B: Luminous organic multi-lobed planar reflector reflecting golden sky & warm tavern lanterns
     const heroPuddleGeo = this.createOrganicPuddleShape();
     this.heroReflector = new Reflector(heroPuddleGeo, {
       clipBias: 0.003,
       textureWidth: 512,
       textureHeight: 512,
-      color: 0xa29d96, // Luminous natural reflection (eliminating black-hole look!)
+      color: 0xa29d96,
     });
     this.heroReflector.rotation.x = -Math.PI / 2;
     this.heroReflector.position.set(2.05, 0.058, 6.2);
     this.group.add(this.heroReflector);
 
-    // Layer C: Translucent Fresnel-rippled shallow water film modulating roughness & ripples
     const rippleNor = this.createWaterRippleNormalMap();
     this.wetPuddleMat = new THREE.MeshStandardMaterial({
       color: 0x8ea0b2,
@@ -236,29 +237,19 @@ export class VillageBuilder {
     puddleOverlay.position.set(2.05, 0.062, 6.2);
     this.group.add(puddleOverlay);
 
-    // 3. Geological Snowy Alpine Mountains (height-mapped snowfields + granite crags + cool aerial perspective!)
-    const alpineTex = new THREE.TextureLoader().load('/assets/textures/alpine_snow_rock.png');
-    alpineTex.colorSpace = THREE.SRGBColorSpace;
-    alpineTex.flipY = false;
-    alpineTex.wrapS = THREE.RepeatWrapping;
-    alpineTex.wrapT = THREE.ClampToEdgeWrapping;
-    const alpineStoneMat = new THREE.MeshStandardMaterial({
-      map: alpineTex,
-      roughness: 0.88,
-      metalness: 0.02,
-      color: 0xffffff,
-      emissive: new THREE.Color(0x526a8a),
-      emissiveIntensity: 0.26,
-      side: THREE.DoubleSide,
-    });
+    // 3. v5.0 Hydraulic-Erosion DEM Alpine Mountains (planar 1024px snow/granite/forest map — ZERO UV stripes!)
     alpineVista.scene.traverse((o) => {
-      if (o instanceof THREE.Mesh) {
-        o.material = alpineStoneMat;
+      if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial) {
+        o.material.roughness = 0.92;
+        o.material.metalness = 0.02;
+        o.material.emissive = new THREE.Color(0x4a5e78);
+        o.material.emissiveIntensity = 0.16;
+        o.material.side = THREE.DoubleSide;
       }
     });
     this.group.add(alpineVista.scene);
 
-    // Deeply grounded Multi-Tower Citadel Castle seated on EXACT z=16.5m rocky mountain plateau (ZERO floating, ZERO buried!)
+    // v5.0 Multi-Tower Citadel Castle wrapped in 360-deg Poly Haven rock_face_01 cliffs seated on y=16.5m DEM saddle!
     castle.scene.position.set(11.0, 16.5, -58.0);
     castle.scene.rotation.y = -0.26;
     castle.scene.scale.setScalar(0.76);
@@ -311,21 +302,44 @@ export class VillageBuilder {
     );
     if (wallInst) this.group.add(wallInst);
 
-    // Instanced Lush Poly Haven Photogrammetry Treeline (hero_tree_ph.glb — dense foliage, ZERO bare twigs!)
-    void heroPine;
-    const treelinePlacements: [number, number, number, number][] = [
-      [-14.5, -19.5, 2.25, 0.2], [14.5, -19.5, 2.25, 1.4],
-      [-19.5, -26.5, 2.55, 2.1], [19.5, -26.5, 2.55, 0.8],
-      [-12.0, -31.0, 2.65, 3.0], [13.5, -31.0, 2.65, 1.1],
-      [-18.0, 4.5, 2.10, 2.4],   [15.8, 8.8, 2.15, 0.6],
-      [-15.5, 17.5, 2.10, 0.9],  [16.5, 16.0, 2.20, 2.7],
+    // v5.0 Instanced Multi-Branch Naturalistic Alpine Conifers + Poly Haven Deciduous Trees + Shrubs!
+    const coniferPlacements: [number, number, number, number][] = [
+      [-14.5, -19.5, 1.15, 0.2], [14.5, -19.5, 1.15, 1.4],
+      [-20.5, -26.5, 1.32, 2.1], [20.5, -26.5, 1.32, 0.8],
+      [-11.5, -31.0, 1.38, 3.0], [13.5, -31.0, 1.38, 1.1],
+      [-17.5, 4.5, 1.15, 2.4],   [15.8, 8.8, 1.18, 0.6],
+      [-15.5, 17.5, 1.15, 0.9],  [16.5, 16.0, 1.20, 2.7],
+      [-9.0, 24.5, 1.25, 1.8],   [9.0, 24.5, 1.25, 0.5],
+      [0.0, 26.5, 1.30, 2.9],
     ];
-    const pineInst = buildInstancedFromGLB(
-      heroTree.scene,
-      treelinePlacements.map(([px, pz, ps, pry]) => ({ pos: [px, 0, pz] as [number, number, number], rotY: pry, scale: ps })),
+    for (const [px, pz, ps, pry] of coniferPlacements) {
+      const p = heroPine.scene.clone(true);
+      p.position.set(px, 0, pz);
+      p.rotation.y = pry;
+      p.scale.setScalar(ps);
+      this.foliageGroup.add(p);
+    }
+
+    // Instanced Poly Haven CC0 Shrubs & Wild Bushes filling bare brown dirt edges!
+    const shrubCoords: [number, number, number, number][] = [
+      [11.5, 9.5, 1.6, 0.3], [13.5, 6.2, 1.8, 1.4], [12.0, -5.5, 1.7, 2.2],
+      [10.8, -11.5, 1.6, 0.9], [-11.5, 10.5, 1.7, 1.9], [-12.0, 4.0, 1.6, 0.5],
+      [-10.5, -10.5, 1.8, 2.7], [-6.8, 19.0, 1.9, 1.1], [6.8, 19.0, 1.9, 2.5],
+      [-1.5, 21.0, 2.0, 0.7], [3.5, 20.5, 1.8, 3.0],
+    ];
+    const shrubInst = buildInstancedFromGLB(
+      phShrub.scene,
+      shrubCoords.map(([x, z, s, ry]) => ({ pos: [x, 0, z] as [number, number, number], rotY: ry, scale: s })),
       false,
     );
-    if (pineInst) this.foliageGroup.add(pineInst);
+    if (shrubInst) this.foliageGroup.add(shrubInst);
+
+    const bushInst = buildInstancedFromGLB(
+      phBush.scene,
+      shrubCoords.map(([x, z, s, ry]) => ({ pos: [x + 1.4, 0, z - 1.1] as [number, number, number], rotY: ry + 1.2, scale: s * 0.95 })),
+      false,
+    );
+    if (bushInst) this.foliageGroup.add(bushInst);
 
     // Scatter Poly Haven purple medieval flowers around Tavern base, curbs, and left house
     const flowerCoords: [number, number, number][] = [
@@ -614,28 +628,47 @@ export class VillageBuilder {
     c.width = 512;
     c.height = 192;
     const ctx = c.getContext('2d')!;
-    ctx.fillStyle = '#2a180d';
+    // Weathered dark oak wooden planks background (zero modern LED look!)
+    ctx.fillStyle = '#24170e';
     ctx.fillRect(0, 0, 512, 192);
-    ctx.strokeStyle = '#d4a854';
-    ctx.lineWidth = 8;
-    ctx.strokeRect(8, 8, 496, 176);
+    for (let y = 0; y < 192; y += 4) {
+      ctx.fillStyle = y % 8 === 0 ? 'rgba(18,10,5,0.45)' : 'rgba(62,40,22,0.22)';
+      ctx.fillRect(0, y, 512, 2);
+    }
+    ctx.fillStyle = '#140c07';
+    ctx.fillRect(0, 62, 512, 4);
+    ctx.fillRect(0, 128, 512, 4);
+    // Wrought-iron dark border & corner rivets
+    ctx.strokeStyle = '#3b2b1d';
+    ctx.lineWidth = 10;
+    ctx.strokeRect(6, 6, 500, 180);
+    ctx.strokeStyle = '#8b6f3d';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(16, 16, 480, 160);
+    for (const [rx, ry] of [[24, 24], [488, 24], [24, 168], [488, 168]]) {
+      ctx.fillStyle = '#47433e';
+      ctx.beginPath();
+      ctx.arc(rx, ry, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-    ctx.fillStyle = '#f2cc78';
-    ctx.font = 'bold 42px Georgia, serif';
+    ctx.fillStyle = '#d4b472';
+    ctx.font = 'bold 40px Georgia, serif';
     ctx.textAlign = 'center';
     ctx.fillText('TAVERNA DO SABER', 256, 86);
 
-    ctx.fillStyle = '#06b2b2';
-    ctx.font = '600 22px Georgia, serif';
-    ctx.fillText('⚖  ORDEM DO SABER • DIREITO DIGITAL  ⚖', 256, 140);
+    ctx.fillStyle = '#9ca89e';
+    ctx.font = '600 20px Georgia, serif';
+    ctx.fillText('ORDEM DO SABER • DIREITO DIGITAL', 256, 138);
 
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     const board = new THREE.Mesh(
-      new THREE.BoxGeometry(0.14, 0.95, 3.0),
-      new THREE.MeshStandardMaterial({ map: tex, roughness: 0.72, metalness: 0.1 }),
+      new THREE.BoxGeometry(0.14, 0.92, 2.85),
+      new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92, metalness: 0.04 }),
     );
     board.position.set(5.15, 3.65, 4.2);
+    board.castShadow = true;
     this.group.add(board);
   }
 

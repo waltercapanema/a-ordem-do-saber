@@ -124,7 +124,7 @@ export class PlayerController {
 
     loaded.scene.traverse((obj) => {
       const clean = obj.name.replace(/[:_\s]/g, '').toLowerCase();
-      if (clean.includes('ordemplatearmor') || clean.includes('guerreiroordem')) {
+      if (clean.includes('ordemplatearmor') || clean.includes('guerreiroordem') || clean.includes('protagonistav5')) {
         this.hasIntegratedWeapons = true;
       }
       if (obj instanceof THREE.Mesh) {

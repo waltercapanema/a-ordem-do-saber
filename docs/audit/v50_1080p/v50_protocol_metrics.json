@@ -1,0 +1,198 @@
+{
+  "version": "v5.0",
+  "url": "http://localhost:5173",
+  "resolution": "1920x1080",
+  "consoleErrors": [],
+  "shots": {
+    "01_hero_street_1080p.png": {
+      "cam": [
+        -1.6,
+        2.25,
+        16.0
+      ],
+      "look": [
+        0.4,
+        2.3,
+        -14.0
+      ],
+      "calls": 314,
+      "triangles": 3958900,
+      "geometries": 74,
+      "textures": 117,
+      "swiftShaderRenderSec": 123.5
+    },
+    "02_warrior_back_cloak_1080p.png": {
+      "cam": [
+        -1.25,
+        1.48,
+        13.45
+      ],
+      "look": [
+        -1.3,
+        1.15,
+        11.2
+      ],
+      "calls": 279,
+      "triangles": 3281626,
+      "geometries": 74,
+      "textures": 117,
+      "swiftShaderRenderSec": 30.14
+    },
+    "03_warrior_front_1080p.png": {
+      "cam": [
+        -2.65,
+        1.38,
+        8.65
+      ],
+      "look": [
+        -1.3,
+        1.08,
+        11.2
+      ],
+      "calls": 63,
+      "triangles": 702412,
+      "geometries": 74,
+      "textures": 117,
+      "swiftShaderRenderSec": 12.31
+    },
+    "04_tavern_ivy_puddle_1080p.png": {
+      "cam": [
+        -1.5,
+        2.2,
+        10.2
+      ],
+      "look": [
+        7.2,
+        2.4,
+        4.0
+      ],
+      "calls": 182,
+      "triangles": 2351527,
+      "geometries": 74,
+      "textures": 117,
+      "swiftShaderRenderSec": 25.71
+    },
+    "05_left_buildings_props_1080p.png": {
+      "cam": [
+        4.2,
+        2.6,
+        10.8
+      ],
+      "look": [
+        -8.2,
+        2.4,
+        -1.2
+      ],
+      "calls": 186,
+      "triangles": 2738328,
+      "geometries": 74,
+      "textures": 117,
+      "swiftShaderRenderSec": 19.97
+    },
+    "06_gatehouse_citadel_1080p.png": {
+      "cam": [
+        1.2,
+        2.9,
+        -2.8
+      ],
+      "look": [
+        2.4,
+        5.2,
+        -26.0
+      ],
+      "calls": 110,
+      "triangles": 1026520,
+      "geometries": 74,
+      "textures": 117,
+      "swiftShaderRenderSec": 15.54
+    },
+    "07_combat_action_1080p.png": {
+      "calls": 95,
+      "triangles": 1050220,
+      "geometries": 74,
+      "textures": 117,
+      "swiftShaderRenderSec": 14.44
+    },
+    "08_tavern_interior_1080p.png": {
+      "calls": 479,
+      "triangles": 981626,
+      "geometries": 152,
+      "textures": 167,
+      "swiftShaderRenderSec": 20.6
+    }
+  },
+  "abTests": {
+    "lighting_off": {
+      "calls": 314,
+      "triangles": 3958900,
+      "geometries": 152,
+      "textures": 167,
+      "swiftShaderRenderSec": 37.21
+    },
+    "atmosphere_off": {
+      "calls": 275,
+      "triangles": 3958826,
+      "geometries": 152,
+      "textures": 167,
+      "swiftShaderRenderSec": 42.13
+    },
+    "reflections_off": {
+      "calls": 220,
+      "triangles": 2541424,
+      "geometries": 152,
+      "textures": 167,
+      "swiftShaderRenderSec": 12.43
+    },
+    "foliage_off": {
+      "calls": 166,
+      "triangles": 996440,
+      "geometries": 152,
+      "textures": 167,
+      "swiftShaderRenderSec": 15.92
+    }
+  },
+  "biomechanics": {
+    "Idle": {
+      "handGripOffsetCm": 0,
+      "leftFootY": 0.08,
+      "rightFootY": 0.08,
+      "capeRemoved": true,
+      "boneCount": 19
+    },
+    "Walk": {
+      "handGripOffsetCm": 0,
+      "leftFootY": 0.102,
+      "rightFootY": 0.197,
+      "capeRemoved": true,
+      "boneCount": 19
+    },
+    "Run": {
+      "handGripOffsetCm": 0,
+      "leftFootY": 0.15,
+      "rightFootY": 0.225,
+      "capeRemoved": true,
+      "boneCount": 19
+    },
+    "AttackLight": {
+      "handGripOffsetCm": 0,
+      "leftFootY": 0.035,
+      "rightFootY": 0.058,
+      "capeRemoved": true,
+      "boneCount": 19
+    },
+    "AttackHeavy": {
+      "handGripOffsetCm": 0,
+      "leftFootY": 0.036,
+      "rightFootY": 0.069,
+      "capeRemoved": true,
+      "boneCount": 19
+    },
+    "Block": {
+      "handGripOffsetCm": 0,
+      "leftFootY": 0.041,
+      "rightFootY": 0.091,
+      "capeRemoved": true,
+      "boneCount": 19
+    }
+  }
+}

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>A Ordem do Saber v5.0 — Vitrine Isolada Three.js</title>
+    <style>
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #141720; }
+      canvas { display: block; width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <canvas id="showcase-canvas"></canvas>
+    <script type="module">
+      import * as THREE from 'three';
+      import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+      import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
+
+      const canvas = document.getElementById('showcase-canvas');
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(1);
+      renderer.setSize(640, 480);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x1a1e28);
+
+      const camera = new THREE.PerspectiveCamera(42, 640 / 480, 0.05, 800);
+
+      const key = new THREE.DirectionalLight(0xffddb0, 2.8);
+      key.position.set(12, 18, 14);
+      key.castShadow = true;
+      scene.add(key);
+
+      const rim = new THREE.DirectionalLight(0x88b4ff, 1.3);
+      rim.position.set(-14, 10, -14);
+      scene.add(rim);
+
+      const hemi = new THREE.HemisphereLight(0xd8e4ff, 0x3b2f24, 0.85);
+      scene.add(hemi);
+
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const rgbe = new RGBELoader();
+      const hdrReady = new Promise((resolve) => {
+        rgbe.load('/assets/textures/belfast_sunset_puresky_1k.hdr', (tex) => {
+          scene.environment = pmrem.fromEquirectangular(tex).texture;
+          scene.environmentIntensity = 0.72;
+          tex.dispose();
+          resolve(true);
+        }, undefined, () => resolve(false));
+      });
+
+      const loader = new GLTFLoader();
+      let currentObj = null;
+
+      window.__SHOWCASE__ = {
+        hdrReady,
+        async renderAsset(url) {
+          await hdrReady;
+          if (currentObj) {
+            scene.remove(currentObj);
+            currentObj = null;
+          }
+          const gltf = await loader.loadAsync(url);
+          currentObj = gltf.scene;
+          currentObj.traverse((o) => {
+            if (o.isMesh) {
+              o.castShadow = true;
+              o.receiveShadow = true;
+              if (o.material && o.material.alphaTest > 0) {
+                o.material.side = THREE.DoubleSide;
+              }
+            }
+          });
+          scene.add(currentObj);
+
+          // Play Idle animation if present so rigged characters show natural pose (never T-pose!)
+          if (gltf.animations && gltf.animations.length > 0) {
+            const mixer = new THREE.AnimationMixer(currentObj);
+            const idle = gltf.animations.find((a) => a.name.toLowerCase().includes('idle')) || gltf.animations[0];
+            mixer.clipAction(idle).play();
+            mixer.update(0.25);
+            currentObj.updateMatrixWorld(true);
+          }
+
+          const box = new THREE.Box3().setFromObject(currentObj);
+          const center = box.getCenter(new THREE.Vector3());
+          const size = box.getSize(new THREE.Vector3());
+          const radius = Math.max(0.5, size.length() * 0.5);
+          const dist = radius * 2.35;
+          const elev = url.includes('terreno') ? 0.65 : 0.28;
+
+          const views = {};
+          const angles = [
+            ['front', Math.PI * 0.5],
+            ['three_quarter', Math.PI * 0.22],
+            ['back', -Math.PI * 0.5],
+          ];
+          for (const [name, ang] of angles) {
+            camera.position.set(
+              center.x + Math.cos(ang) * dist,
+              center.y + dist * elev,
+              center.z + Math.sin(ang) * dist
+            );
+            camera.lookAt(center);
+            camera.updateMatrixWorld();
+            renderer.render(scene, camera);
+            views[name] = canvas.toDataURL('image/png');
+          }
+          return views;
+        },
+      };
+    </script>
+  </body>
+</html>

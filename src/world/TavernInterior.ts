@@ -140,8 +140,8 @@ export class TavernInterior {
     rod.position.set(0, 3.88, -D / 2 + 0.09);
     this.group.add(rod);
 
-    // Load real Poly Haven CC0 Interior Props + Rigged Mestre Aldric
-    const [table, bookshelf, books, candles, chandelier, barrel, aldric] = await Promise.all([
+    // Load real Poly Haven CC0 Interior Props + Rigged Mestre Aldric + v5.0 Stools & Benches
+    const [table, bookshelf, books, candles, chandelier, barrel, aldric, stool, bench] = await Promise.all([
       assetLoader.load('/assets/buildings/tavern_table/WoodenTable_01_1k.gltf', false),
       assetLoader.load('/assets/buildings/bookshelf/wooden_bookshelf_worn_1k.gltf', false),
       assetLoader.load('/assets/buildings/books/book_encyclopedia_set_01_1k.gltf', false),
@@ -149,6 +149,8 @@ export class TavernInterior {
       assetLoader.load('/assets/buildings/chandelier/lantern_chandelier_01_1k.gltf', false),
       assetLoader.load('/assets/environments/barrel/wine_barrel_01_1k.gltf', false),
       assetLoader.load('/assets/characters/mestre_aldric.glb', true),
+      assetLoader.load('/assets/v5_source/wooden_stool_01/wooden_stool_01_1k.gltf', false),
+      assetLoader.load('/assets/v5_source/painted_wooden_bench/painted_wooden_bench_1k.gltf', false),
     ]);
 
     // Populated Bookshelves flanking the back wall (with real legal codices on shelves!)
@@ -165,7 +167,7 @@ export class TavernInterior {
       }
     }
 
-    // Wooden tables & legal codices (cleanly separated from brass candleholders!)
+    // Wooden tables, benches, stools & legal codices (cleanly separated from brass candleholders!)
     for (const [x, z] of [
       [-3.2, 2.0],
       [3.3, 1.8],
@@ -174,6 +176,16 @@ export class TavernInterior {
       tb.position.set(x, 0, z);
       tb.scale.setScalar(1.1);
       this.group.add(tb);
+
+      const bn = bench.scene.clone(true);
+      bn.position.set(x, 0, z + 0.92);
+      bn.scale.setScalar(1.05);
+      this.group.add(bn);
+
+      const st = stool.scene.clone(true);
+      st.position.set(x - 0.95, 0, z);
+      st.scale.setScalar(1.1);
+      this.group.add(st);
 
       const bk = books.scene.clone(true);
       bk.position.set(x - 0.45, 0.80, z - 0.15);
@@ -184,6 +196,14 @@ export class TavernInterior {
       cd.position.set(x + 0.42, 0.80, z + 0.12);
       cd.scale.setScalar(1.15);
       this.group.add(cd);
+    }
+
+    // Bar stools lined along the wooden tavern counter
+    for (const sx of [-1.8, -0.5, 0.8, 2.0]) {
+      const st = stool.scene.clone(true);
+      st.position.set(sx, 0, -0.55);
+      st.scale.setScalar(1.15);
+      this.group.add(st);
     }
 
     // Legal codices & candleholder on the main counter
