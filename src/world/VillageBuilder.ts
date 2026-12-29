@@ -136,6 +136,7 @@ export class VillageBuilder {
       stoneWall,
       gateBanner,
       hayBale,
+      tavernHangingSign,
       crateOpt,
       aldricExt,
       barrelOpt,
@@ -160,6 +161,7 @@ export class VillageBuilder {
       assetLoader.load('/assets/hero_v4/stone_wall_section.glb', false),
       assetLoader.load('/assets/hero_v4/gatehouse_banner_v42.glb', false),
       assetLoader.load('/assets/hero_v4/hay_bale_v42.glb', false),
+      assetLoader.load('/assets/hero_v4/tavern_hanging_sign_v42.glb', false),
       assetLoader.load('/assets/environments/optimized/crate_opt.glb', false),
       assetLoader.load('/assets/characters/mestre_aldric.glb', false),
       assetLoader.load('/assets/environments/optimized/barrel_opt.glb', false),
@@ -234,16 +236,16 @@ export class VillageBuilder {
     puddleOverlay.position.set(2.05, 0.062, 6.2);
     this.group.add(puddleOverlay);
 
-    // 3. Geological Snowy Alpine Mountains (crisp sunlit snowfields + rocky normal relief + sky aerial scatter)
+    // 3. Geological Snowy Alpine Mountains (crisp sunlit snowfields + rocky normal relief + luminous sky scatter)
     const alpineStoneMat = materials.getPBRMaterial('stone_wall', 16, 16, {
-      roughness: 0.88,
+      roughness: 0.86,
       color: 0xffffff,
-      normalScale: 1.6,
+      normalScale: 1.7,
     });
-    alpineStoneMat.map = null; // Let crisp snow/granite/forest vertex colors shine without dark-brown diffuse darkening
+    alpineStoneMat.map = null;
     alpineStoneMat.vertexColors = true;
-    alpineStoneMat.emissive = new THREE.Color(0x3a4c66); // Atmospheric blue-sky aerial bounce
-    alpineStoneMat.emissiveIntensity = 0.38;
+    alpineStoneMat.emissive = new THREE.Color(0x5a6e8a);
+    alpineStoneMat.emissiveIntensity = 0.42;
     alpineStoneMat.side = THREE.DoubleSide;
     alpineStoneMat.needsUpdate = true;
     alpineVista.scene.traverse((o) => {
@@ -253,11 +255,25 @@ export class VillageBuilder {
     });
     this.group.add(alpineVista.scene);
 
-    // Position Detailed Multi-Tower Citadel Castle prominently on the right-center alpine ridge above the Gatehouse!
-    castle.scene.position.set(12.2, 13.8, -58.0);
-    castle.scene.rotation.y = -0.28;
-    castle.scene.scale.setScalar(0.74);
+    // Deeply grounded Multi-Tower Citadel Castle seated proudly on the alpine crest (zero clipping!)
+    castle.scene.position.set(11.0, 21.5, -56.0);
+    castle.scene.rotation.y = -0.26;
+    castle.scene.scale.setScalar(0.76);
     this.group.add(castle.scene);
+
+    // Hanging Wrought-Iron Ordem do Saber Tavern Bracket Sign with crisp Golden Scales emblem
+    const hSign = tavernHangingSign.scene;
+    const emblemTex = new THREE.TextureLoader().load('/assets/textures/ordem_crimson_cloak_emblem.png');
+    emblemTex.colorSpace = THREE.SRGBColorSpace;
+    const plaque = new THREE.Mesh(
+      new THREE.BoxGeometry(0.78, 1.04, 0.06),
+      new THREE.MeshStandardMaterial({ map: emblemTex, roughness: 0.72, metalness: 0.12 }),
+    );
+    plaque.position.set(0.82, -0.62, 0);
+    hSign.add(plaque);
+    hSign.position.set(5.1, 4.15, 1.35);
+    hSign.rotation.y = Math.PI;
+    this.group.add(hSign);
 
     // Naturalistic Botanical Climbing Ivy & Blossoms on Taverna do Saber + Left House
     const ivyPlacements: [number, number, number, number, number][] = [
